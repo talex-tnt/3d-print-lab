@@ -3,3 +3,4 @@
 KiKad/**/*.bak
 KiKad/**/*.lck
 KiKad/**/.history
+__pycache__/

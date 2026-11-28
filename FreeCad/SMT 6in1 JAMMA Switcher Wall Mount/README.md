@@ -16,6 +16,7 @@ Wall mount for the SMT Repair "6 in 1 JAMMA Switcher" board (rev 25.2, 296/286 �
 | `guida_lato286_1.stl`, `guida_lato286_2.stl` | 1 each | Rail guides, 286 mm side |
 | `guida_lato296_1.stl`, `guida_lato296_2.stl` | 1 each | Rail guides, 296 mm side (between the terminal blocks) |
 | `supporto_fermo_fine_corsa.stl` | 2 | End stop on the X = 296 side |
+| `dima_fori_A.stl`, `dima_fori_B.stl` | 1 each | Hole-check templates: print these first (see below) |
 
 | Other files | |
 |---|---|
@@ -33,6 +34,18 @@ Every part fits the Bambu Lab A1 mini bed (180 × 180 mm).
 - 40 × countersunk wood screws, Ø4, for the wall. They go through the flanges, never under a wall.
 
 **Note:** the board's mounting holes were measured from a photo (±0.5 mm). Check them with calipers before printing. Expected spacings: TL–TR 278.2, BL–BR 288.9, TR–BR 169.2 mm.
+
+## Check the mounting holes first
+
+Before printing the frame, print the two quick templates `dima_fori_A` and `dima_fori_B` (about 14 cm³ each, 2 mm bars).
+Each one has Ø2.9 pegs exactly where the frame has its M3 inserts.
+Both templates include the two middle holes (Tmid, Bmid), so between them all 7 holes are covered, including the spacing across the two halves.
+
+1. Lay the board on a template, **solder side down**, so the pegs come up through the mounting holes. The pegs sit on 5 mm posts, so the solder joints clear the bars.
+2. Every peg should drop in freely. The pegs are 0.5 mm smaller than the holes, so a peg that won't go in means that hole is more than about 0.25 mm off.
+3. The stop on the template (X = 0 edge on A, X = 296 edge on B) should end up about 0.5 mm from the board edge. That is the same clearance the rails and end stops use.
+
+If a hole is off, measure how far, fix `TL_X`, `TL_Y`, … in `PARAMETRI` in the script, then regenerate. The templates, the frame inserts and the guide cut-outs all use the same values.
 
 ## Editing the model
 

@@ -98,6 +98,14 @@ PARAMETRI = [
     ('FERMO_L', 16.0, 'lunghezza'),
     ('FERMO_SOTTO', 0.3, 'il fermo resta sotto la faccia superiore della scheda di tanto'),
     ('FERMO_Y1', 45.0, 'posizione fermo 1'), ('FERMO_Y2', 130.0, 'posizione fermo 2'),
+    ('#', 'Dime di verifica dei fori (la scheda ci si appoggia sopra col lato saldature in basso)'),
+    ('FORO_SCHEDA_D', 3.4, 'diametro fori di montaggio della scheda'),
+    ('PERNO_GIOCO', 0.5, 'perno = FORO_SCHEDA_D - PERNO_GIOCO (0.5 -> errore max 0.25 mm per foro)'),
+    ('PERNO_H', 3.5, 'altezza perni sopra la torretta (smusso in punta compreso)'),
+    ('DIMA_SP', 2.0, 'spessore barre della dima'),
+    ('DIMA_BARRA', 6.0, 'larghezza barre della dima'),
+    ('DIMA_BOSS_H', 5.0, 'altezza torrette della dima (le saldature sporgono ~2 mm)'),
+    ('DIMA_BATTUTA', 3.0, 'spessore battute sui bordi X = 0 e X = L_LUNGO'),
 ]
 P = {r[0]: r[1] for r in PARAMETRI if r[0] != '#'}
 
@@ -422,12 +430,69 @@ def fermo():
     return taglio('supporto_fermo_fine_corsa', corpo, t, G_PEZZI)
 
 
+def barra(nome, p1, p2, g):
+    """barra piatta larga DIMA_BARRA tra i punti p1 e p2 (coppie di espressioni x, y)"""
+    (x1, y1), (x2, y2) = p1, p2
+    dx, dy = '((%s) - (%s))' % (x2, x1), '((%s) - (%s))' % (y2, y1)
+    ang = 'atan2(%s; %s)' % (dy, dx)
+    o = doc.addObject('Part::Box', nome)
+    o.setExpression('Length', E('sqrt(%s ^ 2 + %s ^ 2)' % (dx, dy)))
+    o.setExpression('Width', E('DIMA_BARRA'))
+    o.setExpression('Height', E('DIMA_SP'))
+    o.Placement.Rotation = App.Rotation(App.Vector(0, 0, 1), 0)
+    o.setExpression('Placement.Rotation.Angle', E(ang))
+    o.setExpression('Placement.Base.x', E('(%s) + sin(%s) * DIMA_BARRA / 2' % (x1, ang)))
+    o.setExpression('Placement.Base.y', E('(%s) - cos(%s) * DIMA_BARRA / 2' % (y1, ang)))
+    return _metti(o, g)
+
+
+def dima(nome, fori, barre, battuta):
+    """Dima di verifica: torrette con perni nelle posizioni dei fori, collegate da barre piatte,
+    piu' una battuta contro un bordo della scheda (con lo stesso gioco laterale delle guide)."""
+    g = gruppo('Costruzione_' + nome, G_COS)
+    parti = []
+    for f in fori:
+        parti.append(cil('%s_torretta_%s' % (nome, f), f + '_X', f + '_Y', 0, 'BOSS_D', 'DIMA_BOSS_H', 'Z', g))
+        parti.append(cil('%s_perno_%s' % (nome, f), f + '_X', f + '_Y', 'DIMA_BOSS_H',
+                         'FORO_SCHEDA_D - PERNO_GIOCO', 'PERNO_H - 0.8', 'Z', g))
+        c = doc.addObject('Part::Cone', '%s_punta_%s' % (nome, f))
+        c.setExpression('Radius1', E('(FORO_SCHEDA_D - PERNO_GIOCO) / 2'))
+        c.setExpression('Radius2', E('(FORO_SCHEDA_D - PERNO_GIOCO) / 2 - 0.5'))
+        c.Height = 0.8
+        c.setExpression('Placement.Base.x', E(f + '_X'))
+        c.setExpression('Placement.Base.y', E(f + '_Y'))
+        c.setExpression('Placement.Base.z', E('DIMA_BOSS_H + PERNO_H - 0.8'))
+        parti.append(_metti(c, g))
+    for a, b in barre:
+        pa = (a + '_X', a + '_Y') if isinstance(a, str) else a
+        pb = (b + '_X', b + '_Y') if isinstance(b, str) else b
+        parti.append(barra('%s_barra_%s_%s' % (nome, a if isinstance(a, str) else 'battuta',
+                                               b if isinstance(b, str) else 'battuta'), pa, pb, g))
+    x0, x1, y0, y1 = battuta
+    parti.append(box(nome + '_battuta', x0, x1, y0, y1, 0, 'DIMA_BOSS_H + SP + 1', g))
+    o = multifuse(nome, parti, refine=True)
+    G_DIME.addObject(o)
+    return o
+
+
 print('Saldature con tacca:', len(SALDATURE))
 A = meta('A')
 B = meta('B')
 guide = [guida(n, *v) for n, v in GUIDE.items()]
 F = fermo()
 F.Visibility = False   # il pezzo singolo (da stampare) sta all'origine; nel montaggio si vedono i link
+
+# dime di verifica dei fori: TMID e BMID stanno su entrambe, cosi' si controlla anche la distanza tra le due
+G_DIME = gruppo('Dime_verifica_fori')
+DA = dima('dima_fori_A', ['TL', 'TMID', 'BL', 'BMID', 'C'],
+          [('TL', 'TMID'), ('BL', 'BMID'), ('TL', 'BL'), ('TMID', 'BMID'), ('TL', 'C'), ('C', 'BMID'),
+           ('BL', 'C'), ('C', 'TMID'), (('-GIOCO_LAT - 1', 110), ('TL_X', 110))],
+          ('-GIOCO_LAT - DIMA_BATTUTA', '-GIOCO_LAT', 100, 120))
+DB = dima('dima_fori_B', ['TMID', 'BMID', 'TR', 'BR'],
+          [('TMID', 'TR'), ('BMID', 'BR'), ('TR', 'BR'), ('TMID', 'BMID'), ('TMID', 'BR'), ('BMID', 'TR'),
+           (('TR_X - 4', 90), ('L_LUNGO + GIOCO_LAT + 1', 90))],
+          ('L_LUNGO + GIOCO_LAT', 'L_LUNGO + GIOCO_LAT + DIMA_BATTUTA', 80, 100))
+DA.Visibility = DB.Visibility = False
 
 G_MON = gruppo('Montaggio')
 for i, v in enumerate(FERMI, start=1):
@@ -452,7 +517,7 @@ doc.recompute()
 # controllo: nessun oggetto in errore, pezzi solidi validi ed entro 180 x 180
 errori = [o.Name for o in doc.Objects if 'Invalid' in o.State or 'Error' in o.State]
 assert not errori, 'oggetti in errore: %s' % errori
-for o in [A, B] + guide + [F]:
+for o in [A, B] + guide + [F, DA, DB]:
     s = o.Shape
     bb = s.BoundBox
     assert s.isValid() and len(s.Solids) == 1, (o.Name, s.isValid(), len(s.Solids))
@@ -477,7 +542,7 @@ print('Salvato:', NOME_FILE)
 import Mesh
 import MeshPart
 os.makedirs(os.path.join(CARTELLA, 'stl'), exist_ok=True)
-for o in [A, B] + guide + [F]:
+for o in [A, B] + guide + [F, DA, DB]:
     m = MeshPart.meshFromShape(Shape=o.Shape, LinearDeflection=0.02, AngularDeflection=0.1, Relative=False)
     Mesh.Mesh(m).write(os.path.join(CARTELLA, 'stl', o.Name + '.stl'))
 print('STL esportati in', os.path.join(CARTELLA, 'stl'))

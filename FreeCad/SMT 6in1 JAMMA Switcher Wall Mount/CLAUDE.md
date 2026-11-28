@@ -12,6 +12,8 @@ Lo script rigenera anche gli STL in `stl/`.
   se si spostano molto muretti/fori si cambia PARAMETRI nello script e lo si rilancia.
 - Verificato contro gli STEP CadQuery originali: guide e fermo identici (differenza booleana 0),
   meta' A/B identiche (0 punti discordi su 30.000 campionati, area uguale entro 0,01 mm2).
+- Dime di verifica dei fori `dima_fori_A/B` (perni Ø2.9 su torrette da 5 mm, barre piatte, battuta sul bordo X=0 / X=296):
+  da stampare prima del telaio; usano gli stessi alias dei fori del supporto.
 - Riferimento storico: `riferimento/supporto_switcher_cadquery.py` (versione CadQuery da cui e' stato ricostruito).
 
 ## Requisiti dell'utente (Alex)
