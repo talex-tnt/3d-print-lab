@@ -1,0 +1,58 @@
+# Supporto 3D per SMT 6 in 1 JAMMA Switcher (rev 25.2) - contesto per Claude Code
+
+## Stato
+Modello **FreeCAD nativo e parametrico**: `supporto_switcher.FCStd`, generato da `crea_supporto_freecad.py`
+con FreeCADCmd (`/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd crea_supporto_freecad.py`).
+Lo script rigenera anche gli STL in `stl/`.
+- Foglio `Parametri`: tutte le quote con alias (`ALTEZZA` = H, `GIUNTO_0/1` = giunto, `NSX1..6`, `NDX1..6`, fori `TL_X`...).
+  Nota: `H` e `G1` non sono alias validi in FreeCAD (unita' Henry / indirizzo di cella).
+- Foglio `Saldature`: le 113 saldature che cadono sotto un appoggio (tacche).
+- Primitive Part legate ai fogli con espressioni + booleane Part. Cambiando una cella e ricalcolando, il modello si aggiorna.
+  Le scelte logiche (quali pin hanno la tacca, cosa appartiene a quale meta', lato delle viti a parete) le fa lo script:
+  se si spostano molto muretti/fori si cambia PARAMETRI nello script e lo si rilancia.
+- Verificato contro gli STEP CadQuery originali: guide e fermo identici (differenza booleana 0),
+  meta' A/B identiche (0 punti discordi su 30.000 campionati, area uguale entro 0,01 mm2).
+- Riferimento storico: `riferimento/supporto_switcher_cadquery.py` (versione CadQuery da cui e' stato ricostruito).
+
+## Requisiti dell'utente (Alex)
+- Stampante: Bambu Lab A1 mini -> ogni pezzo entro 180 x 180 mm.
+- Supporto avvitato a una parete verticale del cabinato (equivale al montaggio in piano).
+- Le schede gioco si collegano con prolunghe JAMMA da 50 cm: sugli slot c'è solo la spinta di inserimento.
+- Sostegno dietro a griglia (non pieno), niente sopra la scheda: deve restare accessibile per connettori e dip switch.
+- **Due muretti per ogni connettore**, uno a sinistra e uno a destra.
+- Le saldature sul retro sporgono circa 2 mm: dove un muretto passa sotto un pin serve una scanalatura di 3-4 mm
+  (attuale: profonda 3,5 mm, larga pin + 1,2 mm per lato).
+- **Guide laterali a binario sui lati lunghi**: la scheda si infila e si incastra. Scheda spessa 1,5 mm,
+  "tenersi larghi" con i giochi (attuale: 2,1 mm sotto il bordino, 0,5 mm di lato).
+- Ha inserti filettati M3 a caldo. Progetta in FreeCAD.
+
+## Scheda (misure dell'utente + foto raddrizzata del retro)
+- Lati lunghi 286 e 296 mm (il 296 è quello delle morsettiere), lato corto 176,5 mm, spessore 1,5 mm.
+- Riferimento: X = 0 bordo del pettine JAMMA, X = 296 bordo opposto; Y = 0 lato da 286, Y = 176,5 lato da 296;
+  Z = 0 parete, Z = 10 faccia d'appoggio del retro scheda. Sul lato Y = 0 la scheda inizia a X ~ 10.
+- 7 fori di montaggio da circa 3,4 mm (dalla foto, ±0,5 mm, DA VERIFICARE col calibro):
+  TL (14.35, 4.05), Tmid (147.75, 3.55), TR (292.55, 3.65), BL (3.75, 172.85), Bmid (151.75, 173.15),
+  BR (292.65, 172.85), centrale C (114.35, 76.85).
+  Controllo chiesto all'utente: TL-TR 278,2; BL-BR 288,9; TR-BR 169,2 mm.
+- Connettori (doppia fila di pin): centri X ~ 35.5, 79.8, 125, 170, 215, 260.3; pin da Y ~ 14 a ~ 125.
+- Muretti: a sinistra X = 27.0, 73.6, 118.0, 163.5, 208.5, 253.8; a destra X = 42.25, 86.8, 132.0, 177.0, 222.0, 267.3;
+  nervatura di testa X = 289..296.
+- Posizioni delle saldature: `pins_f.npy` (X, Y, diametro in mm). Nello script vengono scartati i falsi positivi:
+  Y < 8, Y > 175, diametro < 0,5, e quelli entro 3,5 mm dai fori.
+- Morsettiere che sporgono dal bordo Y = 176,5 alle X ~ 10-38, 40-55, 236-259, 265-292: le guide lì non ci sono
+  (attuali: X 62-145 e 145-228).
+- Lato X = 0 (pettine JAMMA) libero per il connettore del cablaggio.
+
+## Pezzi
+supporto_meta_A (X 0-146) e supporto_meta_B (X 136-296), uniti a mezzo legno sui longheroni; 4 guide;
+2 fermi di fine corsa sul lato X = 296 (nel .FCStd sono App::Link del pezzo singolo).
+Viti a legno per la parete sulle flange (mai sotto un muretto).
+File utili in `riferimento/`: `verifica_appoggi_sul_retro.jpg` (zone di appoggio sopra la foto del retro), `sezione_guida.png`,
+`pianta_viti_parete.png`.
+
+## Cartelle
+Questo modello: repo git ~/gitarea/talex/3d-print-lab, cartella `FreeCad/SMT 6in1 JAMMA Switcher Wall Mount/`.
+Documentazione della scheda (descrizione, foto complete, close up, componenti):
+~/Downloads/talex/SMT Repair 2025 rev 25.2 - 6 in 1 JAMMA Switcher/ (copia su NAS:
+/Volumes/home/Games/retrogaming/My Consoles - Arcade Systems/SMT Repair 2025 rev 25.2 - 6 in 1 JAMMA Switcher/,
+lento, sincronizzare con rsync -rt).
