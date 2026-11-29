@@ -17,7 +17,7 @@ Come e' fatto il file .FCStd
   da che parte della nervatura va ogni vite a parete. Se sposti molto nervature o fori,
   correggi i valori in PARAMETRI qui sotto e rilancia lo script (rigenera il file).
 
-Riferimento: X = 0 pettine JAMMA, X = 296 bordo opposto; Y = 0 lato da 286, Y = 176.5 lato da 296;
+Riferimento: X = 0 pettine JAMMA, X = 297 bordo opposto (LUNGO_MISURATO); Y = 0 lato da 286, Y = 176.5 lato da 296;
 Z = 0 parete, Z = ALTEZZA faccia d'appoggio del retro scheda.
 """
 import os
@@ -107,6 +107,18 @@ PARAMETRI = [
     ('DIMA_BOSS_H', 5.0, 'altezza torrette della dima (le saldature sporgono ~2 mm)'),
     ('DIMA_BATTUTA', 3.0, 'spessore battute sui bordi X = 0 e X = L_LUNGO'),
 ]
+# Le X sopra (e quelle delle saldature in pins_f.npy) vengono dalla foto raddrizzata messa in scala
+# su un lato lungo di 296 mm. Rimisurato col calibro il lato e' ~297: le X ricavate dalla foto
+# si riscalano di LUNGO_MISURATO / LUNGO_FOTO. Il giunto, il gioco ecc. sono scelte di progetto e restano.
+LUNGO_FOTO = 296.0
+LUNGO_MISURATO = 297.0
+SCALA_X = LUNGO_MISURATO / LUNGO_FOTO
+DA_FOTO_X = set(['L_LUNGO', 'INIZIO_286', 'NTESTA'] + ['NSX%d' % i for i in range(1, 7)] +
+                ['NDX%d' % i for i in range(1, 7)] +
+                [f + '_X' for f in ('TL', 'TMID', 'TR', 'BL', 'BMID', 'BR', 'C')] +
+                ['G286_%d_%s' % (n, k) for n in (1, 2) for k in ('X0', 'X1', 'V1', 'V2', 'V3')] +
+                ['G296_%d_%s' % (n, k) for n in (1, 2) for k in ('X0', 'X1', 'V1', 'V2')])
+PARAMETRI = [(r[0], round(r[1] * SCALA_X, 2), r[2]) if r[0] in DA_FOTO_X else r for r in PARAMETRI]
 P = {r[0]: r[1] for r in PARAMETRI if r[0] != '#'}
 
 FORI = ['TL', 'TMID', 'TR', 'BL', 'BMID', 'BR', 'C']
@@ -130,6 +142,7 @@ def fx(f):
 # saldature: stessi filtri dello script CadQuery
 # --------------------------------------------------------------------------------------------
 pin = np.load(os.path.join(CARTELLA, 'pins_f.npy'))
+pin[:, 0] *= SCALA_X
 pin = pin[(pin[:, 1] > 8) & (pin[:, 1] < 175) & (pin[:, 2] >= 0.5)]
 pin = np.array([p for p in pin if all((p[0] - fx(f)[0]) ** 2 + (p[1] - fx(f)[1]) ** 2 > 3.5 ** 2 for f in FORI)])
 

@@ -2,7 +2,7 @@
 
 ## Stato
 Modello **FreeCAD nativo e parametrico**: `supporto_switcher.FCStd`, generato da `crea_supporto_freecad.py`
-con FreeCADCmd (`/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd crea_supporto_freecad.py`).
+con FreeCADCmd (`"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" crea_supporto_freecad.py`).
 Lo script rigenera anche gli STL in `stl/`.
 - Foglio `Parametri`: tutte le quote con alias (`ALTEZZA` = H, `GIUNTO_0/1` = giunto, `NSX1..6`, `NDX1..6`, fori `TL_X`...).
   Nota: `H` e `G1` non sono alias validi in FreeCAD (unita' Henry / indirizzo di cella).
@@ -12,13 +12,22 @@ Lo script rigenera anche gli STL in `stl/`.
   se si spostano molto muretti/fori si cambia PARAMETRI nello script e lo si rilancia.
 - Verificato contro gli STEP CadQuery originali: guide e fermo identici (differenza booleana 0),
   meta' A/B identiche (0 punti discordi su 30.000 campionati, area uguale entro 0,01 mm2).
-- Dime di verifica dei fori `dima_fori_A/B` (perni Ø2.9 su torrette da 5 mm, barre piatte, battuta sul bordo X=0 / X=296):
+- Dime di verifica dei fori `dima_fori_A/B` (perni Ø2.9 su torrette da 5 mm, barre piatte, battuta sul bordo X=0 / X=297):
   da stampare prima del telaio; usano gli stessi alias dei fori del supporto.
 - Riferimento storico: `riferimento/supporto_switcher_cadquery.py` (versione CadQuery da cui e' stato ricostruito).
 
 ## Requisiti dell'utente (Alex)
 - Stampante: Bambu Lab A1 mini -> ogni pezzo entro 180 x 180 mm.
 - Supporto avvitato a una parete verticale del cabinato (equivale al montaggio in piano).
+- Installazione decisa (29/11/2026, foto in `imgs/cabinato_retro_*.jpg`): parete frontale interna del cabinato (di fronte allo sportello,
+  sotto il telaio del monitor), lato componenti verso lo sportello. Visto dallo sportello: pettine JAMMA a DESTRA,
+  fermi a sinistra, lato 286 in ALTO, morsettiere in BASSO. Le schede gioco vanno su un ripiano sopra l'alimentatore
+  (a destra, sul fondo); la Pandora resta sulla parete sinistra. Destra/sinistra di Alex = guardando da dietro.
+- Montaggio: la scheda non scorre lungo le guide (le saldature urtano i muretti): si appoggia sulle guide in basso
+  (lato morsettiere, montate prima con i fermi), si ruota contro la parete, si spinge sui fermi; poi guide in alto (lato 286).
+- Attenzione all'orientamento: la terna del modello e' destrorsa (X, Y, Z verso i componenti). Vista dal lato componenti
+  con X verso destra, Y va verso l'ALTO: pettine a sinistra => morsettiere in alto. Non disegnare piante con Y in basso
+  senza specchiare (errore gia' fatto una volta).
 - Le schede gioco si collegano con prolunghe JAMMA da 50 cm: sugli slot c'è solo la spinta di inserimento.
 - Sostegno dietro a griglia (non pieno), niente sopra la scheda: deve restare accessibile per connettori e dip switch.
 - **Due muretti per ogni connettore**, uno a sinistra e uno a destra.
@@ -29,13 +38,13 @@ Lo script rigenera anche gli STL in `stl/`.
 - Ha inserti filettati M3 a caldo. Progetta in FreeCAD.
 
 ## Scheda (misure dell'utente + foto raddrizzata del retro)
-- Lati lunghi 286 e 296 mm (il 296 è quello delle morsettiere), lato corto 176,5 mm, spessore 1,5 mm.
-- Riferimento: X = 0 bordo del pettine JAMMA, X = 296 bordo opposto; Y = 0 lato da 286, Y = 176,5 lato da 296;
+- Lati lunghi 286 e 296 mm nominali (il "296" è quello delle morsettiere; ricontrollato col calibro è ~297: nello script `LUNGO_MISURATO` = 297 riscala di 297/296 tutte le X prese dalla foto, saldature comprese; nel foglio i valori sono già riscalati, quelli sotto sono le X originali da foto), lato corto 176,5 mm, spessore 1,5 mm.
+- Riferimento: X = 0 bordo del pettine JAMMA, X = 297 bordo opposto; Y = 0 lato da 286, Y = 176,5 lato da 296;
   Z = 0 parete, Z = 10 faccia d'appoggio del retro scheda. Sul lato Y = 0 la scheda inizia a X ~ 10.
 - 7 fori di montaggio da circa 3,4 mm (dalla foto, ±0,5 mm, DA VERIFICARE col calibro):
   TL (14.35, 4.05), Tmid (147.75, 3.55), TR (292.55, 3.65), BL (3.75, 172.85), Bmid (151.75, 173.15),
   BR (292.65, 172.85), centrale C (114.35, 76.85).
-  Controllo chiesto all'utente: TL-TR 278,2; BL-BR 288,9; TR-BR 169,2 mm.
+  Distanze attese (riscalate a 297): TL-TR 279,1; BL-BR 289,9; TR-BR 169,2 mm. Le X dei fori qui sopra sono quelle originali da foto.
 - Connettori (doppia fila di pin): centri X ~ 35.5, 79.8, 125, 170, 215, 260.3; pin da Y ~ 14 a ~ 125.
 - Muretti: a sinistra X = 27.0, 73.6, 118.0, 163.5, 208.5, 253.8; a destra X = 42.25, 86.8, 132.0, 177.0, 222.0, 267.3;
   nervatura di testa X = 289..296.
@@ -46,8 +55,8 @@ Lo script rigenera anche gli STL in `stl/`.
 - Lato X = 0 (pettine JAMMA) libero per il connettore del cablaggio.
 
 ## Pezzi
-supporto_meta_A (X 0-146) e supporto_meta_B (X 136-296), uniti a mezzo legno sui longheroni; 4 guide;
-2 fermi di fine corsa sul lato X = 296 (nel .FCStd sono App::Link del pezzo singolo).
+supporto_meta_A (X 0-146) e supporto_meta_B (X 136-297), uniti a mezzo legno sui longheroni; 4 guide;
+2 fermi di fine corsa sul lato X = 297 (nel .FCStd sono App::Link del pezzo singolo).
 Viti a legno per la parete sulle flange (mai sotto un muretto).
 File utili in `riferimento/`: `verifica_appoggi_sul_retro.jpg` (zone di appoggio sopra la foto del retro), `sezione_guida.png`,
 `pianta_viti_parete.png`.

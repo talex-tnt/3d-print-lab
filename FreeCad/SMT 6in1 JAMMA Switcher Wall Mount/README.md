@@ -1,6 +1,6 @@
 # SMT 6in1 JAMMA Switcher Wall Mount
 
-Wall mount for the SMT Repair "6 in 1 JAMMA Switcher" board (rev 25.2, 296/286 × 176.5 mm, 1.5 mm thick), screwed to a vertical panel inside the cabinet.
+Wall mount for the SMT Repair "6 in 1 JAMMA Switcher" board (rev 25.2, 297/286 × 176.5 mm, 1.5 mm thick), screwed to a vertical panel inside the cabinet.
 
 - The board sits 10 mm off the wall on an open grid frame. Nothing covers the top of the board, so the connectors and DIP switches stay reachable.
 - Each of the 6 game connectors has a support wall on both sides. Where a wall runs under the solder joints (about 2 mm tall), it has a 3.5 mm deep notch.
@@ -12,10 +12,10 @@ Wall mount for the SMT Repair "6 in 1 JAMMA Switcher" board (rev 25.2, 296/286 �
 | File (`stl/`) | Qty | What it is |
 |---|---|---|
 | `supporto_meta_A.stl` | 1 | Frame, JAMMA-edge half (X 0–146) |
-| `supporto_meta_B.stl` | 1 | Frame, far half (X 136–296), half-lap joint with A |
+| `supporto_meta_B.stl` | 1 | Frame, far half (X 136–297), half-lap joint with A |
 | `guida_lato286_1.stl`, `guida_lato286_2.stl` | 1 each | Rail guides, 286 mm side |
 | `guida_lato296_1.stl`, `guida_lato296_2.stl` | 1 each | Rail guides, 296 mm side (between the terminal blocks) |
-| `supporto_fermo_fine_corsa.stl` | 2 | End stop on the X = 296 side |
+| `supporto_fermo_fine_corsa.stl` | 2 | End stop on the X = 297 side |
 | `dima_fori_A.stl`, `dima_fori_B.stl` | 1 each | Hole-check templates: print these first (see below) |
 
 | Other files | |
@@ -33,7 +33,7 @@ Every part fits the Bambu Lab A1 mini bed (180 × 180 mm).
 - 12 × M3 screws for the guides and end stops (counterbored heads, Ø6.2), plus 7 × M3 screws for the board
 - 40 × countersunk wood screws, Ø4, for the wall. They go through the flanges, never under a wall.
 
-**Note:** the board's mounting holes were measured from a photo (±0.5 mm). Check them with calipers before printing. Expected spacings: TL–TR 278.2, BL–BR 288.9, TR–BR 169.2 mm.
+**Note:** the board's mounting holes were measured from a photo (±0.5 mm), scaled to the long side. That side was first taken as 296 mm; the first templates were tight along it, and the calipers gave about 297 mm, so every X taken from the photo is now scaled by 297/296 (`LUNGO_MISURATO` in the script). Expected spacings: TL–TR 279.1, BL–BR 289.9, TR–BR 169.2 mm.
 
 ## Check the mounting holes first
 
@@ -43,9 +43,22 @@ Both templates include the two middle holes (Tmid, Bmid), so between them all 7 
 
 1. Lay the board on a template, **solder side down**, so the pegs come up through the mounting holes. The pegs sit on 5 mm posts, so the solder joints clear the bars.
 2. Every peg should drop in freely. The pegs are 0.5 mm smaller than the holes, so a peg that won't go in means that hole is more than about 0.25 mm off.
-3. The stop on the template (X = 0 edge on A, X = 296 edge on B) should end up about 0.5 mm from the board edge. That is the same clearance the rails and end stops use.
+3. The stop on the template (X = 0 edge on A, X = 297 edge on B) should end up about 0.5 mm from the board edge. That is the same clearance the rails and end stops use.
 
 If a hole is off, measure how far, fix `TL_X`, `TL_Y`, … in `PARAMETRI` in the script, then regenerate. The templates, the frame inserts and the guide cut-outs all use the same values.
+
+## Installation and assembly order
+
+The mount goes on the inner front panel of the cabinet (the one facing the rear door, below the monitor chassis), component side towards the door. Seen from the open rear door: JAMMA edge on the right, end stops on the left, 286 mm side at the top, terminal blocks at the bottom. Game boards sit on a shelf above the power supply; the Pandora stays on the left side wall and uses one of the six slots.
+
+The board drops in from the front, not along the rails (the solder joints would catch on the walls):
+
+1. Heat-set inserts in all parts, on the bench.
+2. Half A to the panel first (on the joint it has the lower half), then half B, 20 wood screws each.
+3. End stops and the two **bottom** rails (terminal-block side).
+4. Tilt the board, slip its bottom edge under the bottom rails' lip, swing it against the panel so the solder joints drop into the notches, slide it to the end stops.
+5. The two **top** rails (286 side): their 6 screws go in vertically from above, so check the clearance under the monitor chassis.
+6. The 7 board screws, centre hole first. Do not push the board against a rail: the rails leave 0.5 mm per side, more than the screws have in the holes.
 
 ## Editing the model
 
@@ -54,7 +67,7 @@ All dimensions live in the `Parametri` spreadsheet (height, wall positions `NSX1
 Some choices are made by the script and do not update on recompute: which solder joints get a notch, which features belong to each half, and which side of a wall each wall screw goes on. For larger changes, edit `PARAMETRI` in the script and regenerate everything:
 
 ```bash
-/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd crea_supporto_freecad.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" crea_supporto_freecad.py
 ```
 
 ## Printing
