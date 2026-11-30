@@ -10,6 +10,8 @@
 # - Rear wings and grip grooves give a hold for pulling, the flat back of the wings is
 #   where you push with the thumbs.
 # - Zip-tie bridges in the tail tie the wire groups to the case (strain relief).
+# - Engraved labels: PARTS SIDE on the top (pins 1-28), SOLDER SIDE on the bottom (pins A-f),
+#   and the power pins next to the pin 1 end, so the orientation is obvious at a glance.
 # - Closed with 4 x M3x12 button head screws (ISO 7380) + nuts.
 # FreeCAD script: edit the parameters below and run it again
 #   - from FreeCAD: Macro > Macros... > Execute
@@ -26,7 +28,7 @@ import Mesh
 
 # ------------- PARAMETERS -------------
 # --- PCB (measure with a caliper) ---
-PCB_W      = 110.0  # width along the pin row (28 x 3.96 = 110.9 pitch span: check it)
+PCB_W      = 113.0  # width along the pin row (measured with a caliper: 113.0)
 PCB_L      = 24.5   # depth, finger edge to back edge
 PCB_T      = 1.5    # thickness
 FINGER_OUT = 10.0   # how much of the PCB sticks out of the case (gold fingers ~9 mm)
@@ -57,7 +59,7 @@ ROUND      = 2.0    # radius of the vertical corners
 GROOVES    = (4.0, 8.0, 12.0)    # grip grooves on top/bottom faces, Y from the case front
 GROOVE_W   = 2.0
 GROOVE_D   = 0.8
-GROOVE_X   = 90.0   # groove length
+GROOVE_X   = 60.0   # groove length (the ends of the front zone carry the power pin labels)
 
 # --- zip ties (tie loops around a bridge of the plate) ---
 TIE_X      = (-34.0, 0.0, 34.0)
@@ -68,7 +70,10 @@ TIE_BRIDGE = 5.0    # bridge between the two slots
 # --- screws: M3x12 button head (ISO 7380, head 5.7 x 1.65) + hex nut ---
 SCREW_NOM  = 3.0    # screw shank, what bites into the PCB notch
 SCREW_D    = 3.4    # clearance hole in the plastic
-SCREW_IN   = 0.8    # how far the front screws cut into the PCB short edges (notch depth)
+SCREW_IN   = 0.8    # how far the front screws reach into the PCB short edges
+NOTCH_DRILL = 3.5   # drill for the notches, on the screw axis: bigger than the screw, so the
+                    # notch is deeper than SCREW_IN and the PCB width may be off by
+                    # +-(NOTCH_DRILL - SCREW_NOM) without the screws hitting the PCB
 FRONT_SCREW_Y = 14.5  # Y of the front screws = centre of the PCB notches (from the finger edge)
 REAR_SCREW_Y  = None  # None: in the middle of the wings
 HEAD_D     = 6.2    # counterbore for the head
@@ -79,19 +84,36 @@ NUT_AF     = 5.7    # nut across flats + clearance (pocket open on the bottom fa
 BOSS_R     = 3.4    # radius around the screw
 BOSS_GAP   = 0.5    # gap between the column and the PCB faces (room for solder on pads 1/28)
 
-# --- panel voltmeters (optional): extra top halves with a window for the display ---
-# The display is pushed through the window from inside, its PCB (wider than the display)
-# stops against the inside of the top plate and stays in the cavity, over the wire bundle.
-# disp = display height above its PCB, total = whole module height (display + PCB + parts
-# or solder on the back), pcb = PCB footprint with the ears (only for the interference check).
-VOLTMETERS = {
-    "small": dict(w=22.5, h=10.0, disp=6.0, total=7.0, pcb=(30.0, 12.0)),   # 0.28", 2 wires
-    "large": dict(w=22.5, h=14.0, disp=7.0, total=10.0, pcb=(30.0, 15.0)),  # 0.36", 3 wires
+# --- engraved labels ---
+# Read with the wires towards you and the fingers pointing away. Looking at the parts side
+# (pins 1-28) that way, pin 1 is on the left = +X here; pin A is right under it.
+LABEL_DEPTH = 0.6
+LABEL_FONT  = "Ubuntu-B.ttf"   # from FreeCAD's fonts folder, or a full path to a .ttf
+SIDE_LABELS = {                # face: [(text, cap height)], centred on the snout
+    "top":    [("PARTS SIDE", 6.0), ("COMPONENT SIDE - TOP", 3.0)],
+    "bottom": [("SOLDER SIDE", 6.0), ("BOTTOM", 3.0)],
 }
-VM_CLR     = 0.15   # window clearance on each side (press fit of the display)
-VM_CHAMFER = 0.4    # chamfer of the window on the outer face
-VM_X       = 0.0    # window centre
-VM_Y       = None   # None: middle of the snout
+POWER_LABELS = {               # next to the pin 1 / pin A end, between the grooves and the screws
+    "top":    [("1-2 GND", 2.8), ("3-4 +5V", 2.8), ("6 +12V", 2.8)],
+    "bottom": [("A-B GND", 2.8), ("C-D +5V", 2.8), ("F +12V", 2.8)],
+}
+POWER_LABEL_POS = None         # (x, y) centre, None: automatic
+
+# --- drill clip for the PCB notches (drill_clip.stl) ---
+# A small C-shaped clip you slide sideways onto a short edge of the PCB: the bottom of the C
+# rests on the short edge (notch depth), a front stop rests on the finger edge (notch position).
+# Its jaws reach only over the edge strip that the housing keeps free anyway (and further over
+# the gold fingers), never over the wires. A guide through both jaws leads a 3.0 mm HSS drill.
+# It is symmetric: turn it upside down for the other edge.
+CLIP_GUIDE_D = NOTCH_DRILL + 0.15   # guide hole (printed holes come out ~0.1 mm small)
+CLIP_JAW_T   = 5.0    # each jaw (= guide length on each side of the PCB)
+CLIP_SLOT    = PCB_T + 0.05   # slot for the PCB (snug: the jaws flex a little)
+CLIP_IN      = 2.5    # how far the jaws reach over the PCB next to the hole (keep-out is 2.7)
+CLIP_IN_FRONT = 6.0   # ... and over the gold fingers
+CLIP_FINGERS = 8.0    # length of the gold finger zone, from the finger edge
+CLIP_OUT     = 3.0    # wall outside the guide
+CLIP_FRONT   = 3.0    # front stop in front of the finger edge
+CLIP_LEAD_IN = 0.8    # countersink at both ends of the guide
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd()
 # --------------------------------------
@@ -110,6 +132,8 @@ F1 = FUNNEL_W / 2                           # cavity half width at Y1
 F2 = (SNOUT_W / 2 if SNOUT_W is not None
       else F1 - (CAV_W / 2 - F1) / (Y1 - YF) * SNOUT_L)   # half width of the wire exit
 SCREW_X = PCB_W / 2 + SCREW_NOM / 2 - SCREW_IN
+NOTCH_D = NOTCH_DRILL / 2 - (SCREW_X - PCB_W / 2)          # notch depth into the PCB edge
+NOTCH_HALF = math.sqrt((NOTCH_DRILL / 2) ** 2 - (SCREW_X - PCB_W / 2) ** 2)   # half its length at the edge
 OUT_W = 2 * (SCREW_X + max(HEAD_D / 2, NUT_AF / 2) + WALL_OUT)
 SCREW_Y = (FRONT_SCREW_Y, REAR_SCREW_Y if REAR_SCREW_Y is not None else Y1 - WING_L / 2)
 TIE_Y = YF + (TAIL - CLR_Y) / 2
@@ -136,6 +160,55 @@ def hexagon(x, y, z0, h):
     pts = [(x + r * math.cos(math.radians(30 + 60 * i)),
             y + r * math.sin(math.radians(30 + 60 * i))) for i in range(6)]
     return prism(pts, z0, h)
+
+
+def font_path():
+    if os.path.isabs(LABEL_FONT):
+        return LABEL_FONT
+    for d in (os.path.join(App.getResourceDir(), "..", "fonts"), os.path.join(App.getResourceDir(), "fonts"),
+              "/System/Library/Fonts/Supplemental", "/usr/share/fonts/truetype/dejavu"):
+        f = os.path.normpath(os.path.join(d, LABEL_FONT))
+        if os.path.exists(f):
+            return f
+    raise FileNotFoundError(LABEL_FONT)
+
+
+def text_faces(txt, cap):
+    # makeWireString's size is not the letter height: scale on a capital H
+    f = font_path()
+    ref = Part.Compound(Part.makeWireString("H", f, 10.0, 0)[0]).BoundBox.YLength
+    faces = [Part.Face(ch, "Part::FaceMakerBullseye") for ch in Part.makeWireString(txt, f, 10.0, 0) if ch]
+    c = Part.Compound(faces)
+    c.scale(cap / ref)
+    return c
+
+
+def label_block(lines):
+    # lines stacked downwards, each centred; the block is centred on the origin, reading +X
+    parts, y = [], 0.0
+    for txt, cap in lines:
+        c = text_faces(txt, cap)
+        bb = c.BoundBox
+        c.translate(App.Vector(-bb.Center.x, y - cap, 0))
+        parts.append(c)
+        y -= cap * 1.6
+    blk = Part.Compound(parts)
+    bb = blk.BoundBox
+    blk.translate(App.Vector(-bb.Center.x, -bb.Center.y, 0))
+    return blk
+
+
+def engrave(body, lines, x, y, face, z_top=None, z_bot=None):
+    blk = label_block(lines)
+    if face == "top":        # seen from above, wires towards the reader: turn it 180 deg
+        blk.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 180)
+        z0, dz = (Z_TOP if z_top is None else z_top) - LABEL_DEPTH, LABEL_DEPTH + 1
+    else:                    # seen from below after rolling the part over its long axis
+        blk = blk.mirror(App.Vector(0, 0, 0), App.Vector(0, 1, 0))
+        z0, dz = (Z_BOT if z_bot is None else z_bot) - 1, LABEL_DEPTH + 1
+    blk.translate(App.Vector(x, y, z0))
+    cut = Part.makeCompound([f.extrude(App.Vector(0, 0, dz)) for f in blk.Faces])
+    return body.cut(cut)
 
 
 def outer():
@@ -246,33 +319,18 @@ def halves():
     # the front screw holes go through the pocket too
     for sx in (-1, 1):
         top = top.cut(cyl(sx * SCREW_X, FRONT_SCREW_Y, -1, SCREW_D, PCB_T + 2))
+    # labels: side names on the snout (or the tail), power pins at the pin 1 end
+    ly = (Y1 + Y2) / 2 if SNOUT_L > 0 else Y1 - WING_L / 2
+    px, py = POWER_LABEL_POS or ((GROOVE_X / 2 + SCREW_X - HEAD_D / 2) / 2, Y0 + 8.0)
+    top = engrave(engrave(top, SIDE_LABELS["top"], 0, ly, "top"), POWER_LABELS["top"], px, py, "top")
+    bottom = engrave(engrave(bottom, SIDE_LABELS["bottom"], 0, ly, "bottom"), POWER_LABELS["bottom"], px, py, "bottom")
     return bottom.removeSplitter(), top.removeSplitter()
-
-
-def vm_window(vm):
-    w, h = vm["w"] / 2 + VM_CLR, vm["h"] / 2 + VM_CLR
-    y = VM_Y if VM_Y is not None else (Y1 + Y2) / 2
-    cut = box(VM_X - w, y - h, CAV_Z1 - 1, 2 * w, 2 * h, Z_TOP - CAV_Z1 + 2)
-    c = VM_CHAMFER
-
-    def rect(a, b, z):
-        v = [App.Vector(VM_X + sx * a, y + sy * b, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        return Part.makePolygon(v + [v[0]])
-    return cut.fuse(Part.makeLoft([rect(w, h, Z_TOP - c), rect(w + c + 0.01, h + c + 0.01, Z_TOP + 0.01)], True))
-
-
-def vm_module(vm):
-    y = VM_Y if VM_Y is not None else (Y1 + Y2) / 2
-    d = box(VM_X - vm["w"] / 2, y - vm["h"] / 2, CAV_Z1, vm["w"], vm["h"], vm["disp"])
-    px, py = vm["pcb"]
-    back = vm["total"] - vm["disp"]
-    return d.fuse(box(VM_X - px / 2, y - py / 2, CAV_Z1 - back, px, py, back))
 
 
 def pcb():
     p = box(-PCB_W / 2, 0, 0, PCB_W, PCB_L, PCB_T)
     for sx in (-1, 1):   # notches = where the drill goes
-        p = p.cut(cyl(sx * SCREW_X, FRONT_SCREW_Y, -1, SCREW_NOM, PCB_T + 2))
+        p = p.cut(cyl(sx * SCREW_X, FRONT_SCREW_Y, -1, NOTCH_DRILL, PCB_T + 2))
     glue = box(-CAV_W / 2 + 0.5, FINGER_OUT + FRONT_T, -GLUE_BOT, CAV_W - 1,
                PCB_L - FINGER_OUT - FRONT_T, PCB_T + GLUE_BOT + GLUE_TOP)
     # keep-out next to the front screws (only for what is taller than BOSS_GAP)
@@ -292,6 +350,37 @@ def screws():
     return s
 
 
+def drill_clip():
+    # built for the +X edge, PCB mid-plane at Z = PCB_T / 2
+    e = PCB_W / 2
+    zc = PCB_T / 2
+    h = CLIP_SLOT + 2 * CLIP_JAW_T
+    z0 = zc - h / 2
+    y_end = FRONT_SCREW_Y + BOSS_R                 # stays inside the keep-out zone
+    x_out = SCREW_X + CLIP_GUIDE_D / 2 + CLIP_OUT
+    c = box(e - CLIP_IN, -CLIP_FRONT, z0, x_out - e + CLIP_IN, CLIP_FRONT + y_end, h)
+    c = c.fuse(box(e - CLIP_IN_FRONT, -CLIP_FRONT, z0, x_out - e + CLIP_IN_FRONT, CLIP_FRONT + CLIP_FINGERS, h))
+    c = c.removeSplitter()
+    # slot for the PCB, open towards the middle of the PCB and behind
+    c = c.cut(box(e - 20, 0, zc - CLIP_SLOT / 2, 20, y_end + 1, CLIP_SLOT))
+    # behind the gold fingers the jaws touch only the 1.2 mm edge strip (solder on pads 1/28)
+    c = c.cut(box(e - 20, CLIP_FINGERS, zc - CLIP_SLOT / 2 - BOSS_GAP, 20 - EDGE_GRIP, y_end + 1,
+                  CLIP_SLOT + 2 * BOSS_GAP))
+    # lead-in at the slot mouth
+    v = [App.Vector(e - CLIP_IN_FRONT - 0.01, -CLIP_FRONT - 1, zc + sz * (CLIP_SLOT / 2 + 0.6)) for sz in (1, -1)]
+    v.insert(1, App.Vector(e - CLIP_IN_FRONT + 0.6, -CLIP_FRONT - 1, zc))
+    v = [v[0], App.Vector(e - CLIP_IN_FRONT + 0.6, -CLIP_FRONT - 1, zc + CLIP_SLOT / 2),
+         App.Vector(e - CLIP_IN_FRONT + 0.6, -CLIP_FRONT - 1, zc - CLIP_SLOT / 2), v[2]]
+    lead = Part.Face(Part.makePolygon(v + [v[0]])).extrude(App.Vector(0, CLIP_FRONT + y_end + 2, 0))
+    c = c.cut(lead.cut(box(e - 30, -CLIP_FRONT - 2, z0 - 1, 30, CLIP_FRONT + 2, h + 2)))
+    # guide through both jaws, countersunk at both ends
+    c = c.cut(cyl(SCREW_X, FRONT_SCREW_Y, z0 - 1, CLIP_GUIDE_D, h + 2))
+    for zz, r0, r1 in ((z0 + h - CLIP_LEAD_IN, CLIP_GUIDE_D / 2, CLIP_GUIDE_D / 2 + CLIP_LEAD_IN),
+                       (z0 - 0.01, CLIP_GUIDE_D / 2 + CLIP_LEAD_IN, CLIP_GUIDE_D / 2)):
+        c = c.cut(Part.makeCone(r0, r1, CLIP_LEAD_IN + 0.01, App.Vector(SCREW_X, FRONT_SCREW_Y, zz)))
+    return c.removeSplitter(), (x_out - e + CLIP_IN_FRONT, CLIP_FRONT + y_end, h)
+
+
 b, t = halves()
 p, g = pcb()
 print(f"outside {OUT_W + 2 * WING:.1f} x {Y2 - Y0:.1f} x {Z_TOP - Z_BOT:.1f} mm "
@@ -300,9 +389,9 @@ print(f"cavity {CAV_W:.1f} wide, {CAV_Z1 - CAV_Z0:.2f} high (PCB + glue {PCB_T +
       f"{FUNNEL_W:.1f} wide at the back of the body ({math.degrees(math.atan((CAV_W / 2 - F1) / (Y1 - YF))):.0f} deg), "
       f"wire exit {2 * F2:.1f} wide after a {SNOUT_L:.0f} mm snout ({2 * (F2 + SNOUT_WALL):.1f} outside)")
 print(f"screws x=+-{SCREW_X:.2f}, y={SCREW_Y[0]:.1f} / {SCREW_Y[1]:.1f}; "
-      f"PCB notch {SCREW_IN} deep, {2 * math.sqrt((SCREW_NOM / 2) ** 2 - (SCREW_NOM / 2 - SCREW_IN) ** 2):.2f} long, "
-      f"Y {FRONT_SCREW_Y - math.sqrt((SCREW_NOM / 2) ** 2 - (SCREW_NOM / 2 - SCREW_IN) ** 2):.1f}.."
-      f"{FRONT_SCREW_Y + math.sqrt((SCREW_NOM / 2) ** 2 - (SCREW_NOM / 2 - SCREW_IN) ** 2):.1f}")
+      f"PCB notch ({NOTCH_DRILL} drill) {NOTCH_D:.2f} deep, {2 * NOTCH_HALF:.2f} long, "
+      f"Y {FRONT_SCREW_Y - NOTCH_HALF:.1f}..{FRONT_SCREW_Y + NOTCH_HALF:.1f}; the screw reaches {SCREW_IN} in, "
+      f"PCB width tolerance +-{NOTCH_DRILL - SCREW_NOM:.2f}")
 print(f"keep-out for glue/wires: {PCB_W / 2 - BOSS_IN:.1f} mm from each short edge, "
       f"Y {Y0:.1f}..{FRONT_SCREW_Y + BOSS_R:.1f} (more than {BOSS_GAP} mm above/below the PCB)")
 print(f"screw from counterbore floor {HEAD_FLOOR:.2f}: M3x12 ends at {HEAD_FLOOR - 12:.2f}, "
@@ -313,28 +402,34 @@ print("valid:", b.isValid(), t.isValid(),
       "| PCB vs halves:", round(p.common(b).Volume, 3), round(p.common(t).Volume, 3),
       "| glue vs halves:", round(g.common(b).Volume, 3), round(g.common(t).Volume, 3),
       "| screws vs halves:", round(sum(s.common(b).Volume + s.common(t).Volume for s in sc), 3),
-      "| screws in PCB:", round(sum(s.common(box(-PCB_W / 2, 0, 0, PCB_W, PCB_L, PCB_T)).Volume for s in sc), 3))
+      "| screws in PCB:", round(sum(s.common(box(-PCB_W / 2, 0, 0, PCB_W, PCB_L, PCB_T)).Volume for s in sc), 3),
+      "| screws vs notched PCB:", round(sum(s.common(p).Volume for s in sc), 3))
+# PCB width tolerance: a PCB +-(NOTCH_DRILL - SCREW_NOM) wider/narrower, notched from its own edges
+for dw in (-(NOTCH_DRILL - SCREW_NOM) + 0.01, NOTCH_DRILL - SCREW_NOM - 0.01):
+    w = PCB_W + dw
+    q = box(-w / 2, 0, 0, w, PCB_L, PCB_T)
+    for k in (-1, 1):
+        q = q.cut(cyl(k * (w / 2 + SCREW_X - PCB_W / 2), FRONT_SCREW_Y, -1, NOTCH_DRILL, PCB_T + 2))
+    print(f"  PCB {w:.2f} wide, notched with the clip: screws vs PCB {round(sum(s.common(q).Volume for s in sc), 4)}")
 
-tops = {"top": t}
-refs = []
-for name, vm in VOLTMETERS.items():
-    tv = t.cut(vm_window(vm)).removeSplitter()
-    m = vm_module(vm)
-    tops[f"top_vm_{name}"] = tv
-    refs.append((f"Voltmeter_{name}_reference", m))
-    print(f"voltmeter {name}: window {vm['w'] + 2 * VM_CLR:.2f} x {vm['h'] + 2 * VM_CLR:.2f}, display "
-          f"{vm['disp'] - PLATE:.1f} mm above the top face, {m.BoundBox.ZMin - CAV_Z0:.1f} mm free under it "
-          f"for the wires | valid: {tv.isValid()} | module vs top/bottom: "
-          f"{round(m.common(tv).Volume, 3)} {round(m.common(b).Volume, 3)}")
+clip, (cw, cl, ch) = drill_clip()
+clip_l = clip.copy()                               # the same clip turned over, on the -X edge
+clip_l.rotate(App.Vector(0, 0, PCB_T / 2), App.Vector(0, 1, 0), 180)
+pcb_plain = box(-PCB_W / 2, 0, 0, PCB_W, PCB_L, PCB_T)
+drill = [cyl(k * SCREW_X, FRONT_SCREW_Y, -20, NOTCH_DRILL, 40) for k in (-1, 1)]
+print(f"drill clip: {cw:.1f} x {cl:.1f} x {ch:.1f} mm, slot {CLIP_SLOT:.2f}, guide {CLIP_GUIDE_D} through "
+      f"2 x {CLIP_JAW_T:.0f} mm jaws; over the PCB: {CLIP_IN} mm along the edge, {CLIP_IN_FRONT} mm on the fingers")
+print("clip valid:", clip.isValid(),
+      "| vs PCB:", round(pcb_plain.common(clip).Volume, 3), round(pcb_plain.common(clip_l).Volume, 3),
+      "| vs glue:", round(g.common(clip).Volume, 3), round(g.common(clip_l).Volume, 3),
+      "| drill vs clip:", round(sum(d.common(clip).Volume + d.common(clip_l).Volume for d in drill), 3),
+      "| notch cut by the drill:", round(sum(d.common(pcb_plain).Volume for d in drill), 3))
 
 doc = App.newDocument("JammaMaleHousing")
-objs = [("Bottom", b)] + [(n.replace("top", "Top"), s) for n, s in tops.items()] \
-    + [("PCB_reference", p), ("Glue_reference", g)] + refs
-for name, shp in objs:
+for name, shp in (("Bottom", b), ("Top", t), ("PCB_reference", p), ("Glue_reference", g),
+                  ("Drill_clip_right", clip), ("Drill_clip_left", clip_l)):
     o = doc.addObject("Part::Feature", name)
     o.Shape = shp
-    if App.GuiUp and (name.startswith("Top_vm") or name.startswith("Voltmeter")):
-        o.Visibility = False
 doc.recompute()
 doc.saveAs(os.path.join(OUT_DIR, "jamma_male_housing.FCStd"))
 
@@ -343,9 +438,16 @@ bp = b.copy()
 bp.translate(App.Vector(0, 0, -Z_BOT))          # exact face, the BoundBox can be loose
 Mesh.Mesh(bp.tessellate(0.02)).write(os.path.join(OUT_DIR, "bottom.stl"))
 print("bottom.stl", bp.BoundBox)
-for name, shp in tops.items():
-    tp = shp.copy()
-    tp.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 180)
-    tp.translate(App.Vector(0, 0, Z_TOP))
-    Mesh.Mesh(tp.tessellate(0.02)).write(os.path.join(OUT_DIR, f"{name}.stl"))
-    print(f"{name}.stl", tp.BoundBox)
+tp = t.copy()
+tp.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 180)
+tp.translate(App.Vector(0, 0, Z_TOP))
+Mesh.Mesh(tp.tessellate(0.02)).write(os.path.join(OUT_DIR, "top.stl"))
+print("top.stl", tp.BoundBox)
+
+# drill clip: standing on its front stop (the slot is then a vertical slit, printed true)
+cp = clip.copy()
+cp.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), -90)
+bb = cp.BoundBox
+cp.translate(App.Vector(-bb.Center.x, -bb.Center.y, -bb.ZMin))
+Mesh.Mesh(cp.tessellate(0.01)).write(os.path.join(OUT_DIR, "drill_clip.stl"))
+print("drill_clip.stl", cp.BoundBox)
