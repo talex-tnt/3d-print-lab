@@ -7,18 +7,19 @@ Uso:
   "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" crea_tasto_freecad.py
 
 Come funziona
-- Lo switch (con i fili gia' saldati) si appoggia capovolto sul legno, con l'attuatore giallo dentro il foro.
-  La LINGUETTA e' un ponticello che passa sopra il corpo dello switch e si avvita al legno con due viti;
-  i piedini restano liberi sui due lati scoperti (lungo Y).
-- La PROLUNGA sta nel foro, appoggiata sulla rete: 3 perni sottili (PIN_D) a triangolo equilatero di lato RETE_PASSO
-  (tre fori vicini di una rete a fori sfalsati) passano nei fori e sporgono di PIN_FUORI: col dito si sente il tasto.
-- In cima alla prolunga un incavo tondo (INC_D) accoglie il quadratino giallo e un perno (PERNO_D) entra nel suo
-  mini foro: prolunga e attuatore restano centrati, ma la prolunga puo' ruotare (cosi' i perni seguono la rete).
-- A riposo c'e' un gioco ATT_GIOCO tra fondo dell'incavo e quadratino: lo switch non resta mai premuto anche
-  se legno o stampa sono un po' fuori misura. Premendo, i perni rientrano di ATT_GIOCO + corsa dello switch
-  (~0.25 mm): deve restare minore di PIN_FUORI.
-- Montaggio: rete fissata sotto (non stretta), prolunga infilata dall'alto: si sposta un poco la rete finche' i perni
-  cadono nei fori, poi si fissa la rete. Switch sopra (il quadratino entra nell'incavo), linguetta, viti.
+- La PROLUNGA attraversa il foro: sotto appoggia sulla rete, sopra esce dal legno con un'impugnatura zigrinata (GRIP).
+  Il gambo (PR_D) e' piu' stretto del foro, quindi tenendola per l'impugnatura la si puo' ruotare e spostare di
+  (FORO - PR_D) / 2 per lato. Sotto ha UN perno (PIN_D), fuori asse di PIN_E, che passa in un foro della rete e sporge
+  di PIN_FUORI: col dito si sente il tasto. Con PIN_E = 0.9 e lo spostamento di +-1 mm il perno raggiunge ogni punto
+  entro 2 mm dal centro del foro, e in una rete a fori sfalsati c'e' sempre un foro entro RETE_PASSO/sqrt(3) = 1.73 mm.
+- In cima all'impugnatura un incavo tondo (INC_D) accoglie il quadratino giallo e un perno (PERNO_D) entra nel suo
+  mini foro. Lo switch, capovolto, appoggia per gravita' sulla prolunga (non va incollato).
+- La LINGUETTA e' un ponticello avvitato al legno con due viti: le gambe stanno ai lati del corpo dello switch (X),
+  i piedini restano liberi sui due lati scoperti (Y). Il ponte e' LG_LIBERO sopra il dorso dello switch: premendo,
+  prolunga e switch salgono di LG_LIBERO, lo switch batte contro il ponte e scatta (corsa ~0.25 mm). Il perno rientra
+  di LG_LIBERO + corsa: deve restare minore di PIN_FUORI. Se il legno e' piu' sottile di LG_LIBERO lo switch resterebbe premuto.
+- Montaggio: prolunga nel foro; la si gira e sposta tenendo l'impugnatura finche' il perno cade in un foro della rete
+  (si sente). Switch sopra (quadratino nell'incavo), poi linguetta centrata sullo switch, viti.
 
 Riferimento: Z = 0 faccia di sopra del legno, Z = -LEGNO faccia di sotto (rete); asse del foro in X = Y = 0;
 linguetta lungo X, piedini dello switch sui lati Y.
@@ -50,21 +51,25 @@ PARAMETRI = [
     ('ATT_SP', 1.85, 'sporgenza totale attuatore dal corpo, cima del quadratino (dalla foto, DA VERIFICARE)'),
     ('STELO', 4.05, 'lato del quadratino giallo'),
     ('STELO_FORO', 1.7, 'mini foro al centro del quadratino'),
-    ('ATT_GIOCO', 0.4, 'gioco a riposo tra prolunga (fondo incavo) e cima del quadratino'),
     ('#', 'Prolunga'),
-    ('PR_D', 7.4, 'diametro (nel foro da 8)'),
+    ('PR_D', 6.0, 'diametro del gambo: nel foro da 8 si sposta di 1 mm per lato'),
+    ('GRIP_D', 10.0, 'diametro impugnatura sopra il legno'),
+    ('GRIP_Z0', 1.0, 'distanza impugnatura - legno (a riposo la prolunga appoggia sulla rete, non sul legno)'),
+    ('GRIP_H', 5.0, 'altezza impugnatura'),
+    ('GRIP_N', 12.0, 'scanalature dell\'impugnatura'),
     ('INC_D', 6.2, 'incavo tondo che accoglie il quadratino (anche ruotato: diagonale 5.7)'),
     ('INC_P', 1.0, 'profondita\' incavo'),
     ('PERNO_D', 1.2, 'perno di centraggio nel mini foro del quadratino'),
-    ('PERNO_L', 0.8, 'lunghezza perno dal fondo dell\'incavo'),
-    ('PIN_D', 1.0, 'diametro perni che passano nella rete'),
-    ('PIN_FUORI', 1.5, 'sporgenza dei perni oltre la rete'),
+    ('PERNO_L', 0.6, 'lunghezza perno dal fondo dell\'incavo'),
+    ('PIN_D', 1.2, 'diametro del perno che passa nella rete'),
+    ('PIN_FUORI', 1.5, 'sporgenza del perno oltre la rete'),
+    ('PIN_E', 0.9, 'distanza del perno dall\'asse'),
     ('#', 'Linguetta'),
     ('LG_W', 9.0, 'larghezza (lungo Y); i piedini dello switch restano fuori'),
     ('LG_SP', 2.0, 'spessore del ponte sopra lo switch'),
     ('LG_PAR', 2.0, 'spessore delle gambe ai lati dello switch'),
     ('LG_GIOCO', 0.25, 'gioco per lato tra corpo dello switch e gambe'),
-    ('LG_SERRA', 0.1, 'il ponte e\' piu\' basso del corpo di questo, cosi\' tiene lo switch premuto sul legno'),
+    ('LG_LIBERO', 0.4, 'gioco tra dorso dello switch e ponte: lo switch sale di tanto prima di scattare'),
     ('LG_L', 38.0, 'lunghezza totale'),
     ('LG_PIEDE', 2.5, 'spessore dei piedi con le viti'),
     ('VITE_X', 14.0, 'distanza viti dal centro'),
@@ -74,12 +79,12 @@ PARAMETRI = [
 
 DERIVATI = [
     ('#', 'Derivati (non modificare)'),
-    ('Z_CIMA', '-ATT_SP - ATT_GIOCO + INC_P', 'cima della prolunga (bordo dell\'incavo)'),
+    ('Z_CIMA', 'GRIP_Z0 + GRIP_H', 'cima della prolunga (bordo dell\'incavo)'),
     ('Z_FONDO', '-LEGNO', 'base della prolunga, appoggiata sulla rete'),
-    ('Z_PONTE', 'SW_H - LG_SERRA', 'sotto del ponte della linguetta'),
+    ('Z_FACCIA', 'Z_CIMA - INC_P + ATT_SP', 'faccia dello switch (appoggiato sulla prolunga)'),
+    ('Z_PONTE', 'Z_FACCIA + SW_H + LG_LIBERO', 'sotto del ponte della linguetta'),
     ('X_IN', 'SW_L / 2 + LG_GIOCO', 'filo interno delle gambe'),
-    ('PIN_L', 'RETE_SP + PIN_FUORI', 'lunghezza perni'),
-    ('PIN_R', 'RETE_PASSO / sqrt(3)', 'raggio del triangolo dei perni'),
+    ('PIN_L', 'RETE_SP + PIN_FUORI', 'lunghezza perno'),
 ]
 
 if 'tasto_game_switch' in App.listDocuments():
@@ -105,6 +110,7 @@ sh.setColumnWidth('A', 110); sh.setColumnWidth('C', 520)
 doc.recompute()
 
 TUTTI = [r[0] for r in PARAMETRI + DERIVATI if r[0] != '#']
+P_GRIP_N = [r[1] for r in PARAMETRI if r[0] == 'GRIP_N'][0]
 ALIAS_RE = re.compile(r'\b(' + '|'.join(sorted(TUTTI, key=len, reverse=True)) + r')\b')
 
 
@@ -175,24 +181,26 @@ for s, lato in ((1, 'dx'), (-1, 'sx')):
 linguetta = taglio('linguetta_tasto', pieno, fuse('linguetta_viti', viti, refine=False))
 
 # ---------------------------------------------------------------- prolunga
-perni = []
-for i, ang in enumerate((90, 210, 330)):
-    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-    perni.append(cil('pr_perno_%d' % (i + 1), 'PIN_R * %.6f' % c, 'PIN_R * %.6f' % s,
-                     'Z_FONDO - PIN_L', 'PIN_D', 'PIN_L + 0.01'))
-pr_pieno = fuse('prolunga_pieno', [cil('pr_gambo', 0, 0, 'Z_FONDO', 'PR_D', 'Z_CIMA - Z_FONDO')] + perni)
-pr_incavo = taglio('prolunga_incavo', pr_pieno, cil('pr_incavo', 0, 0, 'Z_CIMA - INC_P', 'INC_D', 'INC_P + 1'))
+scan = [cil('pr_scan_%d' % k, '(GRIP_D / 2 + 0.2) * cos(%d * 360 deg / GRIP_N)' % k,
+            '(GRIP_D / 2 + 0.2) * sin(%d * 360 deg / GRIP_N)' % k, 'GRIP_Z0 - 1', 1.6, 'GRIP_H + 2')
+        for k in range(int(P_GRIP_N))]
+pr_pieno = fuse('prolunga_pieno', [
+    cil('pr_gambo', 0, 0, 'Z_FONDO', 'PR_D', 'GRIP_Z0 - Z_FONDO + 0.01'),
+    cil('pr_impugnatura', 0, 0, 'GRIP_Z0', 'GRIP_D', 'GRIP_H'),
+    cil('pr_perno_rete', 'PIN_E', 0, 'Z_FONDO - PIN_L', 'PIN_D', 'PIN_L + 0.01')])
+pr_vuoti = fuse('prolunga_vuoti', scan + [cil('pr_incavo', 0, 0, 'Z_CIMA - INC_P', 'INC_D', 'INC_P + 1')], refine=False)
+pr_incavo = taglio('prolunga_incavo', pr_pieno, pr_vuoti)
 prolunga = fuse('prolunga_tasto', [pr_incavo, cil('pr_perno_centro', 0, 0, 'Z_CIMA - INC_P - 0.01', 'PERNO_D', 'PERNO_L + 0.01')])
 
 # ---------------------------------------------------------------- riferimenti (non si stampano)
 legno = taglio('legno', box('legno_pannello', -30, 30, -20, 20, '-LEGNO', 0), cil('legno_foro', 0, 0, '-LEGNO - 1', 'FORO', 'LEGNO + 2'))
 rete = box('rete', -30, 30, -20, 20, '-LEGNO - RETE_SP', '-LEGNO')
 switch = fuse('switch', [
-    box('sw_corpo', '-SW_L / 2', 'SW_L / 2', '-SW_L / 2', 'SW_L / 2', 0, 'SW_H'),
-    cil('sw_base_tonda', 0, 0, '-ATT_BASE', 'ATT_D', 'ATT_BASE + 0.01'),
-    taglio('sw_quadratino', box('sw_stelo', '-STELO / 2', 'STELO / 2', '-STELO / 2', 'STELO / 2', '-ATT_SP', '-ATT_BASE + 0.01'),
-           cil('sw_miniforo', 0, 0, '-ATT_SP - 1', 'STELO_FORO', 2.5)),
-] + [box('sw_piedino_%d' % i, '%s - 0.4' % x, '%s + 0.4' % x, y0, y1, 1.0, 'SW_H + 3')
+    box('sw_corpo', '-SW_L / 2', 'SW_L / 2', '-SW_L / 2', 'SW_L / 2', 'Z_FACCIA', 'Z_FACCIA + SW_H'),
+    cil('sw_base_tonda', 0, 0, 'Z_FACCIA - ATT_BASE', 'ATT_D', 'ATT_BASE + 0.01'),
+    taglio('sw_quadratino', box('sw_stelo', '-STELO / 2', 'STELO / 2', '-STELO / 2', 'STELO / 2', 'Z_FACCIA - ATT_SP', 'Z_FACCIA - ATT_BASE + 0.01'),
+           cil('sw_miniforo', 0, 0, 'Z_FACCIA - ATT_SP - 1', 'STELO_FORO', 2.5)),
+] + [box('sw_piedino_%d' % i, '%s - 0.4' % x, '%s + 0.4' % x, y0, y1, 'Z_FACCIA + 1', 'Z_FACCIA + SW_H + 3')
      for i, (x, y0, y1) in enumerate(((-2.5, 'SW_L / 2', 'SW_L / 2 + 0.7'), (2.5, 'SW_L / 2', 'SW_L / 2 + 0.7'),
                                       (-2.5, '-(SW_L / 2 + 0.7)', '-SW_L / 2'), (2.5, '-(SW_L / 2 + 0.7)', '-SW_L / 2')))],
     refine=False)
@@ -211,16 +219,22 @@ for o in (linguetta, prolunga):
         o.Name, bb.XLength, bb.YLength, bb.ZLength, s.Volume / 1000))
 q = {a: sh.get(a) for a in TUTTI}
 CORSA = 0.3  # corsa dello switch, con margine
-margine = -q['ATT_BASE'] - (q['Z_CIMA'] + q['ATT_GIOCO'] + CORSA)
-dentro = q['PERNO_L'] - q['ATT_GIOCO']
-print('gioco a riposo %.2f mm, bordo prolunga - base tonda a fine corsa %.2f mm, perno nel mini foro a riposo %.2f mm, '
-      'perni oltre la rete %.2f mm, piedini liberi per %.2f mm' % (
-          q['ATT_GIOCO'], margine, dentro, q['PIN_FUORI'], q['SW_L'] / 2 - q['LG_W'] / 2))
+margine = (q['Z_FACCIA'] - q['ATT_BASE']) - q['Z_CIMA'] - CORSA
+sposta = (q['FORO'] - q['PR_D']) / 2
+toll = (q['RETE_FORO'] - q['PIN_D']) / 2
+portata = q['PIN_E'] + sposta + toll
+print('premendo il perno rientra %.2f mm su %.2f; bordo incavo - base tonda a fine corsa %.2f mm; '
+      'il perno raggiunge i fori fino a %.2f mm dal centro (serve %.2f); gioco impugnatura-gambe %.2f mm; piedini liberi %.2f mm' % (
+          q['LG_LIBERO'] + CORSA, q['PIN_FUORI'], margine, portata, q['RETE_PASSO'] / math.sqrt(3),
+          q['X_IN'] - q['GRIP_D'] / 2 - q['LG_GIOCO'], q['SW_L'] / 2 - q['LG_W'] / 2))
 assert margine > 0.15, 'a fine corsa la prolunga tocca la base tonda dell\'attuatore'
-assert dentro > 0.2, 'il perno non entra nel mini foro'
 assert q['INC_D'] > q['STELO'] * math.sqrt(2) + 0.3, 'il quadratino non gira nell\'incavo'
-assert q['PIN_FUORI'] > q['ATT_GIOCO'] + CORSA + 0.3, 'perni troppo corti per arrivare a premere'
+assert portata >= q['RETE_PASSO'] / math.sqrt(3) + 0.1 and q['PIN_E'] - sposta - toll <= 0, 'il perno non raggiunge ogni foro'
+assert q['PIN_E'] + q['PIN_D'] / 2 < q['PR_D'] / 2 - 0.3, 'perno troppo vicino al bordo'
+assert q['PIN_FUORI'] > q['LG_LIBERO'] + CORSA + 0.3, 'perno troppo corto per arrivare a premere'
+assert q['X_IN'] - q['GRIP_D'] / 2 - q['LG_GIOCO'] > 0.4, 'l\'impugnatura tocca le gambe della linguetta'
 assert all(linguetta.Shape.common(doc.getObject('sw_piedino_%d' % i).Shape).Volume < 1e-6 for i in range(4)), 'la linguetta tocca i piedini'
+assert linguetta.Shape.common(switch.Shape).Volume < 1e-6 and linguetta.Shape.common(prolunga.Shape).Volume < 1e-6, 'collisione'
 
 if App.GuiUp:
     linguetta.ViewObject.ShapeColor = (0.30, 0.45, 0.80)
@@ -234,11 +248,11 @@ print('Salvato:', NOME_FILE)
 
 # STL gia' orientati per la stampa:
 #  linguetta di fianco (profilo a cappello sul piatto: niente sbalzi, strati paralleli al profilo);
-#  prolunga capovolta, cima (incavo + perno di centraggio) sul piatto, perni per la rete in alto: usare un brim.
+#  prolunga capovolta, cima (incavo + perno di centraggio) sul piatto, perno per la rete in alto.
 import Mesh
 import MeshPart
 os.makedirs(os.path.join(CARTELLA, 'stl'), exist_ok=True)
-for vecchio in ('staffa_tasto.stl',):
+for vecchio in ('staffa_tasto.stl', 'prolunga_tasto_1.stl', 'prolunga_tasto_2.stl', 'prolunga_tasto_3.stl'):
     if os.path.exists(os.path.join(CARTELLA, 'stl', vecchio)):
         os.remove(os.path.join(CARTELLA, 'stl', vecchio))
 for o, gradi in ((linguetta, 90), (prolunga, 180)):

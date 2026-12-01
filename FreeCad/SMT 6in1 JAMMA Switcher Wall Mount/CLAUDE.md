@@ -71,10 +71,14 @@ Modello a parte `tasto_game_switch.FCStd` da `crea_tasto_freecad.py` (foglio `Pa
 `riferimento/tasto_game_switch/`. Switch tattile (corpo 11,4 mm = 0,449 in) sulla faccia di SOPRA di un pannello di legno da
 14,2 mm, premuto da SOTTO attraverso un foro da 8 mm coperto sotto da una rete metallica nera (fori ~1,5, sfalsati, passo ~3,0
 ricavato dalla foto: Alex aveva misurato "5,1 mm agli estremi di 2 fori").
-Alex vuole cose semplici: niente staffa a scatola (deve saldare i fili prima) -> `linguetta_tasto` = ponticello a cappello
-sopra lo switch, piedini liberi sui 2 lati scoperti, 2 viti a legno. Niente flangia sulla prolunga (non ne capiva lo scopo):
-`prolunga_tasto` appoggia sulla rete; 3 perni Ø1 a triangolo passano nella rete e sporgono 1,5 mm; in cima incavo tondo per
-il quadratino giallo + perno Ø1.2 nel mini foro (centrata ma libera di ruotare, cosi' la rete la orienta). Gioco a riposo 0,4.
+Alex vuole cose semplici: niente staffa a scatola (deve saldare i fili prima), niente flangia sotto il legno.
+La rete e' gia' fissata e i suoi fori non sono centrati sul foro (foto 01/12/2026: il piu' vicino a ~0,8 mm dal centro),
+quindi niente triangolo di 3 perni. Versione attuale (su idea di Alex):
+`prolunga_tasto` appoggia sulla rete, gambo Ø6 (si sposta ±1 nel foro da 8), esce dal legno con un'impugnatura zigrinata
+Ø10 (da Z 1 a 6) per girarla/spostarla; UN perno Ø1.2 fuori asse di 0,9 (raggiunge fori fino a 2,05 mm dal centro;
+in rete sfalsata passo 3 serve 1,73) sporge 1,5 mm; in cima incavo per il quadratino giallo + perno Ø1.2 nel mini foro.
+Lo switch capovolto appoggia per gravita' sulla prolunga; `linguetta_tasto` = ponticello alto 12,3 avvitato al legno,
+0,4 mm sopra il dorso dello switch (premendo sale di 0,4, batte e scatta). Gambe ai lati X, piedini liberi sui lati Y.
 DA VERIFICARE: `ATT_SP` (1,85 da foto), `RETE_SP`, `RETE_PASSO`. STL del tasto gia' orientati per la stampa.
 Modellino 3D: https://claude.ai/artifact/XjgEgpQdnprQFgU2GfDDeS
 

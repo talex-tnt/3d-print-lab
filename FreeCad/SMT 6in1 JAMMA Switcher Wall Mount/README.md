@@ -76,24 +76,27 @@ The two top rails (286 side) have two seats per slot on the face towards the rea
 ## Game Switch button
 
 A separate small model, `tasto_game_switch.FCStd` (script `crea_tasto_freecad.py`), mounts the tactile switch used as the Game Switch button (11.4 mm body).
-The switch sits on the top face of a 14.2 mm wooden panel. You press it from underneath through an 8 mm hole, which is covered on the underside by a black perforated metal grille.
+The switch sits above a 14.2 mm wooden panel. You press it from underneath through an 8 mm hole, which is covered on the underside by a black perforated metal grille that is already fixed.
 
-- `linguetta_tasto`: a strap that goes over the back of the switch and is held by two wood screws (3–3.5 mm). The switch lies upside down on the wood with its actuator in the hole, and the legs stay free on the two open sides. Solder the wires before fitting it.
-- `prolunga_tasto`: the extension. It sits in the hole and rests on the grille. Three 1 mm pins in a triangle pass through three neighbouring grille holes and stick out 1.5 mm, so you can find the button by touch. Its top has a round recess for the yellow square stem and a 1.2 mm pin that goes into the stem's small hole. This keeps the extension centred on the actuator but still free to turn.
+- `prolunga_tasto`: the extension. It rests on the grille and passes through the hole. Above the wood it ends in a ribbed grip.
+  - The 6 mm shaft can move about 1 mm each way in the hole, as well as turn.
+  - A single 1.2 mm pin, 0.9 mm off-axis, goes through a grille hole and sticks out 1.5 mm, so you can find the button by touch.
+  - Holding the grip, you can always bring the pin over a grille hole: the nearest hole is never more than 1.73 mm from the centre, and the pin reaches 2.05 mm.
+  - The top of the grip has a round recess for the yellow square stem, with a small pin that goes into the stem's hole.
+- `linguetta_tasto`: a bridge over the switch, held by two wood screws (3–3.5 mm). The switch rests upside down on the extension, between the bridge legs, with no glue. The switch legs stay free on the two open sides.
 - Order:
-  1. Fix the grille loosely.
-  2. Drop the extension in from above, and shift the grille until the pins fall into its holes.
-  3. Tighten the grille.
-  4. Put the switch on, with its stem in the recess.
-  5. Screw down the strap.
-- At rest there is a 0.4 mm gap between the extension and the actuator, so the switch is never held down. Pressing moves the pins in by about 0.65 mm.
+  1. Drop the extension into the hole.
+  2. Turn and shift it by the grip until the pin drops into a grille hole.
+  3. Put the switch on it, with the stem in the recess and the wires already soldered.
+  4. Screw down the bridge, centred over the switch.
+- There is a 0.4 mm gap between the back of the switch and the bridge. Pressing lifts the extension and the switch by 0.4 mm, until the switch meets the bridge and clicks. The pin moves in by about 0.65 mm.
 - Measure before printing and set in `Parametri`:
   - grille hole pitch `RETE_PASSO` (3.0 from the photo, hexagonal);
   - grille thickness `RETE_SP` (1.0);
   - actuator height above the switch body `ATT_SP` (1.85 from the photo).
 - The STLs are already in print orientation:
-  - The strap lies on its side, so the hat profile is on the bed.
-  - The extension stands upside down: the recess end is on the bed and the pins point up. Print it with a brim.
+  - The bridge lies on its side.
+  - The extension stands upside down, grip on the bed and pin up.
 
 ## Editing the model
 
