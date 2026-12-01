@@ -69,7 +69,7 @@ File utili in `riferimento/`: `verifica_appoggi_sul_retro.jpg` (zone di appoggio
 ## Tasto Game Switch (01/12/2026)
 Modello a parte `tasto_game_switch.FCStd` da `crea_tasto_freecad.py` (foglio `Parametri`, stesso stile), foto in
 `riferimento/tasto_game_switch/`. Switch tattile (corpo 11,4 mm = 0,449 in) sulla faccia di SOPRA di un pannello di legno da
-14,2 mm, premuto da SOTTO attraverso un foro da 8 mm coperto sotto da una rete metallica nera (fori ~1,5, sfalsati, passo ~3,0
+18 mm, premuto da SOTTO attraverso un foro da 8 mm coperto sotto da una rete metallica nera (fori ~1,5, sfalsati, passo ~3,0
 ricavato dalla foto: Alex aveva misurato "5,1 mm agli estremi di 2 fori").
 Alex vuole cose semplici: niente staffa a scatola (deve saldare i fili prima), niente flangia sotto il legno.
 La rete e' gia' fissata e i suoi fori non sono centrati sul foro (foto 01/12/2026: il piu' vicino a ~0,8 mm dal centro),

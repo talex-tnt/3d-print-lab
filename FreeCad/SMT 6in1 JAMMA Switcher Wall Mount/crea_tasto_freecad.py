@@ -38,7 +38,7 @@ NOME_FILE = os.path.join(CARTELLA, 'tasto_game_switch.FCStd')
 
 PARAMETRI = [
     ('#', 'Mobile e rete'),
-    ('LEGNO', 14.2, 'spessore pannello (misurato col calibro)'),
+    ('LEGNO', 18.0, 'spessore pannello nel punto del foro (rimisurato da Alex il 01/12/2026; la foto col calibro sul bordo dava 14.2)'),
     ('FORO', 8.0, 'foro nel legno'),
     ('RETE_SP', 1.0, 'spessore rete metallica (DA VERIFICARE)'),
     ('RETE_FORO', 1.5, 'diametro fori della rete'),

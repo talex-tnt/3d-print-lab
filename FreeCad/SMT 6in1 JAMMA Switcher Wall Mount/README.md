@@ -76,7 +76,7 @@ The two top rails (286 side) have two seats per slot on the face towards the rea
 ## Game Switch button
 
 A separate small model, `tasto_game_switch.FCStd` (script `crea_tasto_freecad.py`), mounts the tactile switch used as the Game Switch button (11.4 mm body).
-The switch sits above a 14.2 mm wooden panel. You press it from underneath through an 8 mm hole, which is covered on the underside by a black perforated metal grille that is already fixed.
+The switch sits above a 18 mm wooden panel. You press it from underneath through an 8 mm hole, which is covered on the underside by a black perforated metal grille that is already fixed.
 
 - `prolunga_tasto`: the extension. It rests on the grille and passes through the hole. Above the wood it ends in a ribbed grip.
   - The 6 mm shaft can move about 1 mm each way in the hole, as well as turn.
