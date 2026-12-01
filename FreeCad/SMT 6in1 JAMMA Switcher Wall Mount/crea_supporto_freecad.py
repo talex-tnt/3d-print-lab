@@ -106,6 +106,15 @@ PARAMETRI = [
     ('DIMA_BARRA', 6.0, 'larghezza barre della dima'),
     ('DIMA_BOSS_H', 5.0, 'altezza torrette della dima (le saldature sporgono ~2 mm)'),
     ('DIMA_BATTUTA', 3.0, 'spessore battute sui bordi X = 0 e X = L_LUNGO'),
+    ('#', 'Parcheggio jumper: sulle guide lato 286, faccia verso lo sportello; 2 sedi per slot per spezzoni di header 2,54 da 2 pin'),
+    ('JP_L', 5.3, 'sede della base plastica dello spezzone (2 pin = 5,08), lungo X'),
+    ('JP_W', 2.7, 'sede, larghezza lungo Y (base 2,54)'),
+    ('JP_PROF', 2.6, 'profondita\' sede (base plastica alta 2,5)'),
+    ('JP_PIN_W', 1.2, 'fessura per i pin corti'),
+    ('JP_PIN_P', 3.5, 'profondita\' della fessura sotto la sede (pin corti 3 mm)'),
+    ('JP_PASSO', 8.0, 'interasse tra le 2 sedi di uno slot'),
+    ('JP_NUM_P', 0.6, 'profondita\' del numero inciso'),
+    ('JP_NUM_GAP', 1.5, 'distanza numero - sede'),
 ]
 # Le X sopra (e quelle delle saldature in pins_f.npy) vengono dalla foto raddrizzata messa in scala
 # su un lato lungo di 296 mm. Rimisurato col calibro il lato e' ~297: le X ricavate dalla foto
@@ -132,6 +141,68 @@ GUIDE = {  # nome: (lato, x0, x1, viti)
     'guida_lato296_2': ('bot', 'G296_2_X0', 'G296_2_X1', ['G296_2_V1', 'G296_2_V2']),
 }
 FERMI = ['FERMO_Y1', 'FERMO_Y2']
+
+# Parcheggio jumper: gruppi di 2 sedi + scritta incisa, sulla faccia delle guide verso lo sportello,
+# il piu' vicino possibile ai jumper veri, lontano dalle viti della guida e dagli inviti.
+# - slot 1..6 (ground lift 27/Gnd ed e/Gnd) sulle guide lato 286; lo slot 1 e' quello vicino al pettine
+#   (verificato sulla scheda accesa);
+# - "P/B" (jumper P1/B1 e P2/B2, scelta della combinazione di tasti; si tolgono se si usa solo il pulsante
+#   Game Switch) sulla guida lato 296 n.1, vicina a dove stanno sulla scheda (X ~ 65-76 dalla foto).
+# La scritta e' alta JP_NUM_H (fissa: e' testo, non segue il foglio) e va letta dallo sportello, pettine a destra.
+JP_NUM_H = 3.5
+JP_FONT = ('/System/Library/Fonts/Supplemental/', 'DIN Alternate Bold.ttf')
+JP_PB_X = 70.0
+
+
+def jp_testo_forma(testo):
+    wires = Part.makeWireString(testo, JP_FONT[0], JP_FONT[1], JP_NUM_H, 0)
+    facce = [Part.Face(w, 'Part::FaceMakerBullseye') for w in wires]
+    return facce[0] if len(facce) == 1 else facce[0].fuse(facce[1:])
+
+
+JP_GRUPPI = []   # (alias, testo, X del jumper vero, guida, viti della guida)
+for _n in range(1, 7):
+    _conn = (P['NSX%d' % _n] + P['NDX%d' % _n]) / 2
+    _g = next(k for k in ('G286_1', 'G286_2') if P[k + '_X0'] <= _conn <= P[k + '_X1'])
+    JP_GRUPPI.append(('PARK%d' % _n, str(_n), _conn, _g, ['%s_V%d' % (_g, i) for i in (1, 2, 3)]))
+JP_GRUPPI.append(('PARK_PB', 'P/B', JP_PB_X, 'G296_1', ['G296_1_V1', 'G296_1_V2']))
+JP_LARGH = {t: jp_testo_forma(t).BoundBox.XLength for _, t, _, _, _ in JP_GRUPPI}
+
+
+def jp_ingombro(c, testo):
+    """estensione in X del gruppo con centro c: sedi a c -/+ JP_PASSO/2, scritta dal lato +X"""
+    return (c - P['JP_PASSO'] / 2 - P['JP_L'] / 2,
+            c + P['JP_PASSO'] / 2 + P['JP_L'] / 2 + P['JP_NUM_GAP'] + JP_LARGH[testo])
+
+
+def jp_posizioni():
+    occupati, out = [], []
+    for alias, testo, xj, g, viti in JP_GRUPPI:
+        lim0, lim1 = P[g + '_X0'] + P['INVITO'] + 1.5, P[g + '_X1'] - P['INVITO'] - 1.5
+        vx = [P[v] for v in viti]
+        migliore = None
+        for k in range(0, 400):
+            for c in (xj + k * 0.25, xj - k * 0.25):
+                a, b = jp_ingombro(c, testo)
+                if a < lim0 or b > lim1:
+                    continue
+                if any(a < v + 6 and b > v - 6 for v in vx):
+                    continue
+                if any(gg == g and a < q1 + 1.5 and b > q0 - 1.5 for gg, q0, q1 in occupati):
+                    continue
+                migliore = c
+                break
+            if migliore is not None:
+                break
+        assert migliore is not None, 'nessun posto per il parcheggio jumper %s' % testo
+        occupati.append((g,) + jp_ingombro(migliore, testo))
+        out.append((alias, round(migliore, 2), 'centro delle 2 sedi jumper "%s" (jumper sulla scheda a X ~%.1f)' % (testo, xj)))
+    return out
+
+
+PARK = jp_posizioni()
+PARAMETRI += PARK
+P.update({a: v for a, v, _ in PARK})
 
 
 def fx(f):
@@ -387,6 +458,46 @@ def meta(lato):
     return pezzo
 
 
+def numero_inciso(nome, testo, specchiata, g):
+    """scritta incisa (forma fissa, posizionata con espressioni): ruotata di 180 gradi attorno a Z,
+    cosi' si legge dallo sportello con il pettine a destra (X verso sinistra, Y verso il basso).
+    Sulle guide lato 296 (costruite come quelle lato 286 e poi specchiate in Y) la si specchia prima."""
+    forma = jp_testo_forma(testo)
+    bb = forma.BoundBox
+    forma.translate(App.Vector(-(bb.XMin + bb.XMax) / 2, -(bb.YMin + bb.YMax) / 2, 0))
+    forma.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 180)
+    if specchiata:
+        forma = forma.mirror(App.Vector(0, 0, 0), App.Vector(0, 1, 0))
+    o = doc.addObject('Part::Feature', nome)
+    o.Shape = forma.extrude(App.Vector(0, 0, P['JP_NUM_P'] + 1))
+    return _metti(o, g)
+
+
+def parcheggio_jumper(nome, lato, a, ztop, g):
+    """sedi per spezzoni di header da 2 pin + scritta, sulla faccia della guida verso lo sportello"""
+    attrezzi = []
+    guida_key = a[:-3]   # 'G286_1_X0' -> 'G286_1'
+    for k, testo, _, gk, _ in JP_GRUPPI:
+        if gk != guida_key:
+            continue
+        sigla = k[4:].lower()
+        for s, lab in ((-1, 'a'), (1, 'b')):
+            cx = '%s %s JP_PASSO / 2' % (k, '-' if s < 0 else '+')
+            attrezzi.append(box('%s_jp%s%s_sede' % (nome, sigla, lab), '%s - JP_L / 2' % cx, '%s + JP_L / 2' % cx,
+                                '(-GUIDA_T - GIOCO_LAT) / 2 - JP_W / 2', '(-GUIDA_T - GIOCO_LAT) / 2 + JP_W / 2',
+                                '%s - JP_PROF' % ztop, '%s + 1' % ztop, g))
+            attrezzi.append(box('%s_jp%s%s_pin' % (nome, sigla, lab), '%s - 1.27 - JP_PIN_W / 2' % cx,
+                                '%s + 1.27 + JP_PIN_W / 2' % cx,
+                                '(-GUIDA_T - GIOCO_LAT) / 2 - JP_PIN_W / 2', '(-GUIDA_T - GIOCO_LAT) / 2 + JP_PIN_W / 2',
+                                '%s - JP_PROF - JP_PIN_P' % ztop, '%s - JP_PROF + 0.01' % ztop, g))
+        t = numero_inciso('%s_jp%s_scritta' % (nome, sigla), testo, lato == 'bot', g)
+        t.setExpression('Placement.Base.x', E('%s + JP_PASSO / 2 + JP_L / 2 + JP_NUM_GAP + %s' % (k, JP_LARGH[testo] / 2)))
+        t.setExpression('Placement.Base.y', E('(-GUIDA_T + LABBRO) / 2'))
+        t.setExpression('Placement.Base.z', E('%s - JP_NUM_P' % ztop))
+        attrezzi.append(t)
+    return attrezzi
+
+
 def guida(nome, lato, a, b, viti):
     g = gruppo('Costruzione_' + nome, G_COS)
     zl = 'ALTEZZA + SP + GIOCO_SCHEDA'
@@ -423,6 +534,7 @@ def guida(nome, lato, a, b, viti):
     for v in viti:
         attrezzi.append(cil(nome + '_foro_' + v, v, 1, 'ALTEZZA / 2', 'VITE_D', 'GUIDA_T + 2', '-Y', g))
         attrezzi.append(cil(nome + '_lamatura_' + v, v, '-GUIDA_T + TESTA_P', 'ALTEZZA / 2', 'TESTA_D', 'TESTA_P', '-Y', g))
+    attrezzi += parcheggio_jumper(nome, lato, a, zl + ' + LABBRO_SP', g)
     tagli = multifuse(nome + '_tagli', attrezzi, g)
     if lato == 'top':
         return taglio(nome, unione, tagli, G_PEZZI)

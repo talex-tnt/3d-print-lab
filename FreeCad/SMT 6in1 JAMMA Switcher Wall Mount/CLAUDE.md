@@ -57,9 +57,26 @@ Lo script rigenera anche gli STL in `stl/`.
 ## Pezzi
 supporto_meta_A (X 0-146) e supporto_meta_B (X 136-297), uniti a mezzo legno sui longheroni; 4 guide;
 2 fermi di fine corsa sul lato X = 297 (nel .FCStd sono App::Link del pezzo singolo).
+Parcheggio jumper (01/12/2026): sulle 2 guide lato 286, faccia verso lo sportello, 2 sedi per slot per spezzoni di header
+2,54 da 2 pin (jumper ground lift 27/Gnd ed e/Gnd) + numero inciso (font DIN Alternate Bold, ruotato 180 gradi per
+leggerlo dallo sportello col pettine a destra). Posizioni calcolate dallo script (`PARK1..6`), lontano da viti e inviti.
+Slot 1 = vicino al pettine (verificato da Alex il 01/12/2026). Piu' un gruppo "P/B" (2 sedi, `PARK_PB`) sulla guida
+lato 296 n.1 per i jumper P1/B1 e P2/B2, che si tolgono se si usa solo il pulsante Game Switch. Totale 14 sedi.
 Viti a legno per la parete sulle flange (mai sotto un muretto).
 File utili in `riferimento/`: `verifica_appoggi_sul_retro.jpg` (zone di appoggio sopra la foto del retro), `sezione_guida.png`,
 `pianta_viti_parete.png`.
+
+## Tasto Game Switch (01/12/2026)
+Modello a parte `tasto_game_switch.FCStd` da `crea_tasto_freecad.py` (foglio `Parametri`, stesso stile), foto in
+`riferimento/tasto_game_switch/`. Switch tattile (corpo 11,4 mm = 0,449 in) sulla faccia di SOPRA di un pannello di legno da
+14,2 mm, premuto da SOTTO attraverso un foro da 8 mm coperto sotto da una rete metallica nera (fori ~1,5, sfalsati, passo ~3,0
+ricavato dalla foto: Alex aveva misurato "5,1 mm agli estremi di 2 fori").
+Alex vuole cose semplici: niente staffa a scatola (deve saldare i fili prima) -> `linguetta_tasto` = ponticello a cappello
+sopra lo switch, piedini liberi sui 2 lati scoperti, 2 viti a legno. Niente flangia sulla prolunga (non ne capiva lo scopo):
+`prolunga_tasto` appoggia sulla rete; 3 perni Ø1 a triangolo passano nella rete e sporgono 1,5 mm; in cima incavo tondo per
+il quadratino giallo + perno Ø1.2 nel mini foro (centrata ma libera di ruotare, cosi' la rete la orienta). Gioco a riposo 0,4.
+DA VERIFICARE: `ATT_SP` (1,85 da foto), `RETE_SP`, `RETE_PASSO`. STL del tasto gia' orientati per la stampa.
+Modellino 3D: https://claude.ai/artifact/XjgEgpQdnprQFgU2GfDDeS
 
 ## Cartelle
 Questo modello: repo git ~/gitarea/talex/3d-print-lab, cartella `FreeCad/SMT 6in1 JAMMA Switcher Wall Mount/`.

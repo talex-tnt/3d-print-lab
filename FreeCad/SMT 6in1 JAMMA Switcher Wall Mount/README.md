@@ -13,8 +13,8 @@ Wall mount for the SMT Repair "6 in 1 JAMMA Switcher" board (rev 25.2, 297/286 �
 |---|---|---|
 | `supporto_meta_A.stl` | 1 | Frame, JAMMA-edge half (X 0–146) |
 | `supporto_meta_B.stl` | 1 | Frame, far half (X 136–297), half-lap joint with A |
-| `guida_lato286_1.stl`, `guida_lato286_2.stl` | 1 each | Rail guides, 286 mm side |
-| `guida_lato296_1.stl`, `guida_lato296_2.stl` | 1 each | Rail guides, 296 mm side (between the terminal blocks) |
+| `guida_lato286_1.stl`, `guida_lato286_2.stl` | 1 each | Rail guides, 286 mm side, with jumper parking (see below) |
+| `guida_lato296_1.stl`, `guida_lato296_2.stl` | 1 each | Rail guides, 296 mm side (between the terminal blocks); n.1 has the P/B jumper parking |
 | `supporto_fermo_fine_corsa.stl` | 2 | End stop on the X = 297 side |
 | `dima_fori_A.stl`, `dima_fori_B.stl` | 1 each | Hole-check templates: print these first (see below) |
 
@@ -32,6 +32,7 @@ Every part fits the Bambu Lab A1 mini bed (180 × 180 mm).
 - 19 × M3 heat-set inserts (Ø4 hole, 6 mm deep): 7 for the board, 10 for the guides, 2 for the end stops
 - 12 × M3 screws for the guides and end stops (counterbored heads, Ø6.2), plus 7 × M3 screws for the board
 - 40 × countersunk wood screws, Ø4, for the wall. They go through the flanges, never under a wall.
+- 14 × 2-pin pieces cut from a standard 2.54 mm straight male pin header, for the jumper parking
 
 **Note:** the board's mounting holes were measured from a photo (±0.5 mm), scaled to the long side. That side was first taken as 296 mm; the first templates were tight along it, and the calipers gave about 297 mm, so every X taken from the photo is now scaled by 297/296 (`LUNGO_MISURATO` in the script). Expected spacings: TL–TR 279.1, BL–BR 289.9, TR–BR 169.2 mm.
 
@@ -59,6 +60,40 @@ The board drops in from the front, not along the rails (the solder joints would 
 4. Tilt the board, slip its bottom edge under the bottom rails' lip, swing it against the panel so the solder joints drop into the notches, slide it to the end stops.
 5. The two **top** rails (286 side): their 6 screws go in vertically from above, so check the clearance under the monitor chassis.
 6. The 7 board screws, centre hole first. Do not push the board against a rail: the rails leave 0.5 mm per side, more than the screws have in the holes.
+
+## Jumper parking
+
+Each game slot has two ground-lift jumpers (27/Gnd and e/Gnd), removed when pin 27 or e is used as button 6.
+The two top rails (286 side) have two seats per slot on the face towards the rear door, next to an engraved slot number
+(slot 1 = the one next to the JAMMA edge, checked on the powered board).
+
+- Cut 14 two-pin pieces from a straight 2.54 mm header. Push each one into a seat, short pins first, plastic base flush with the face; add a drop of glue if it is loose.
+- A removed jumper goes on the pins of its slot's seat, like on the board.
+- Seats sit beside their slot's connector, kept away from the rail screws, so some are a few millimetres to one side. The number is always on the left of its pair when you look from the rear door.
+- The P1/B1 and P2/B2 jumpers pick the key combination for switching games. You take them off only if you switch with a dedicated Game Switch button, so they get two seats marked "P/B" on bottom rail n.1, close to where they sit on the board.
+- Seat size and position: `JP_*`, `PARK1..6` and `PARK_PB` in `Parametri`.
+
+## Game Switch button
+
+A separate small model, `tasto_game_switch.FCStd` (script `crea_tasto_freecad.py`), mounts the tactile switch used as the Game Switch button (11.4 mm body).
+The switch sits on the top face of a 14.2 mm wooden panel. You press it from underneath through an 8 mm hole, which is covered on the underside by a black perforated metal grille.
+
+- `linguetta_tasto`: a strap that goes over the back of the switch and is held by two wood screws (3–3.5 mm). The switch lies upside down on the wood with its actuator in the hole, and the legs stay free on the two open sides. Solder the wires before fitting it.
+- `prolunga_tasto`: the extension. It sits in the hole and rests on the grille. Three 1 mm pins in a triangle pass through three neighbouring grille holes and stick out 1.5 mm, so you can find the button by touch. Its top has a round recess for the yellow square stem and a 1.2 mm pin that goes into the stem's small hole. This keeps the extension centred on the actuator but still free to turn.
+- Order:
+  1. Fix the grille loosely.
+  2. Drop the extension in from above, and shift the grille until the pins fall into its holes.
+  3. Tighten the grille.
+  4. Put the switch on, with its stem in the recess.
+  5. Screw down the strap.
+- At rest there is a 0.4 mm gap between the extension and the actuator, so the switch is never held down. Pressing moves the pins in by about 0.65 mm.
+- Measure before printing and set in `Parametri`:
+  - grille hole pitch `RETE_PASSO` (3.0 from the photo, hexagonal);
+  - grille thickness `RETE_SP` (1.0);
+  - actuator height above the switch body `ATT_SP` (1.85 from the photo).
+- The STLs are already in print orientation:
+  - The strap lies on its side, so the hat profile is on the bed.
+  - The extension stands upside down: the recess end is on the bed and the pins point up. Print it with a brim.
 
 ## Editing the model
 
