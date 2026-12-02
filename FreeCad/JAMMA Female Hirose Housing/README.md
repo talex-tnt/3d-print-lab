@@ -13,7 +13,7 @@ How the housing works:
 - **Funnel and snout.** From 32 mm behind the mouth, the wire cavity narrows at 36° per side, the same angle as the male housing: from 119 mm down to 98.7 mm at the back of the body, then through a 20 mm snout to a 69.6 mm exit. The exit edges are rounded.
 - **Grip.** Pull with your fingers on the front of the rear wings, and push with your thumbs on their flat back and on the back of the body. Grooves on the top and bottom faces help a pinch grip.
 - **Strain relief.** Three zip-tie bridges in each half.
-- **Engraved labels.** The top reads **PARTS SIDE / COMPONENT SIDE - TOP** and the bottom **SOLDER SIDE / BOTTOM**. Next to the pin 1 end, the top lists `1-2 GND`, `3-4 +5V` and `6 +12V`, and the bottom lists `A-B GND`, `C-D +5V` and `F +12V`. The labels read upright when the wires point toward you and the mouth points away. Seen that way, pin 1 is on the **right** of the parts side. That is the mirror of the male housing, because the two ends face opposite ways.
+- **Engraved labels.** The top reads **PARTS SIDE / COMPONENT SIDE - TOP** and the bottom **SOLDER SIDE / BOTTOM**. Next to the pin 1 end, the top lists `1-2 GND`, `3-4 +5V` and `6 +12V`, and the bottom lists `A-B GND`, `C-D +5V` and `F +12V`. The labels read upright when the wires point toward you and the mouth points away. Seen that way, pin 1 is on the **left** of the parts side. That is the mirror of the male housing (and of a game board held parts side up with the fingers away, where pin 1 is on the right), because the two ends face opposite ways.
 - **Voltmeter (optional).** A window on top of the snout takes the display of a small panel voltmeter (see below).
 
 ![Sections](sections.png)

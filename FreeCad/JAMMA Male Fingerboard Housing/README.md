@@ -15,7 +15,7 @@ How the housing works:
 - **Grip.** Pull with your fingers against the front of the **rear wings**, and push with your thumbs on their flat back. Grooves on the top and bottom faces help a pinch grip.
 - **Funnel and snout.** Behind the PCB, the wire cavity narrows at about 40° per side: from 110.6 mm to 88 mm at the back of the body, then a 20 mm snout keeps the same angle down to a 55 mm exit. It guides the outer wires toward the centre, where the bundle is tied. The snout is a closed tube with 2.4 mm walls and tapers on the outside too, so the flat backs of the wings stay free for your thumbs. The edges of the exit are rounded.
 - **Strain relief.** Three zip-tie bridges in each half let you tie groups of wires to the housing.
-- **Engraved labels.** The top reads **PARTS SIDE / COMPONENT SIDE - TOP** and the bottom **SOLDER SIDE / BOTTOM**, on the snout. Next to the pin 1 end, the top lists `1-2 GND`, `3-4 +5V` and `6 +12V`, and the bottom lists `A-B GND`, `C-D +5V` and `F +12V`. The labels read upright when the wires point toward you and the fingers point away. Pin 1 is then on the left of the parts side.
+- **Engraved labels.** The top reads **PARTS SIDE / COMPONENT SIDE - TOP** and the bottom **SOLDER SIDE / BOTTOM**, on the snout. Next to the pin 1 end, the top lists `1-2 GND`, `3-4 +5V` and `6 +12V`, and the bottom lists `A-B GND`, `C-D +5V` and `F +12V`. The labels read upright when the wires point toward you and the fingers point away. Pin 1 is then on the **right** of the parts side, as on a game board held parts side up with the fingers pointing away.
 - **Inside height:** 9.5 mm, which fits PCB plus wires plus glue up to 8 mm in total (3.25 mm per side), with 0.75 mm to spare on each side.
 
 ![Sections](sections.png)
@@ -68,7 +68,7 @@ All STLs are already in print orientation, flat outer face on the bed and cavity
 ## Assembly
 
 1. Push the 4 nuts into the hex pockets on the underside of the bottom half.
-2. Lay the top half upside down. Put the PCB in its pocket with the **parts side** (the face with pin numbers 1–28) down, toward the half that reads PARTS SIDE. Pin 1 goes to the end with the power labels. Push the PCB against the back stop.
+2. Lay the top half upside down. Put the PCB in its pocket with the power pins (the black, red and yellow wires: GND, +5 V, +12 V) at the end with the power labels. Its **parts side** goes down, toward the half that reads PARTS SIDE. Don't go by the printed pin numbers: this PCB has 1–28 printed on both faces. The parts side is the face that, with the fingers pointing away from you, has the power pins on the **right**, as on a game board. Push the PCB against the back stop.
 3. Tie the wire groups to the bridges if you want, and close with the bottom half.
 4. Tighten all 4 M3x12 screws from the top. The front screws pass through the PCB notches.
 

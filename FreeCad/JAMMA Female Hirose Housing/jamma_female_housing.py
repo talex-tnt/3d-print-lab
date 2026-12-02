@@ -82,7 +82,7 @@ VM_Y       = None   # None: middle of the snout
 
 # --- engraved labels ---
 # Read with the wires towards you and the mouth pointing away. The game board goes in with its
-# parts side (pins 1-28) up; seen that way, pin 1 is on the right = -X here.
+# parts side (pins 1-28) up; seen that way, pin 1 is on the LEFT = +X here.
 LABEL_DEPTH = 0.6
 LABEL_FONT  = "Ubuntu-B.ttf"   # from FreeCAD's fonts folder, or a full path to a .ttf
 SIDE_LABELS = {                # face: [(text, cap height)], centred over the connector
@@ -114,7 +114,7 @@ FRONT_SCREW_Y = EAR_Y1 + WALL_OUT + NUT_AF / math.sqrt(3)
 SCREW_Y = (FRONT_SCREW_Y, Y1 - WING_L / 2)
 TIE_Y = STRAIGHT + TAIL / 2
 HEAD_FLOOR = Z_BOT + SCREW_END + SCREW_LEN
-PIN1_SIDE = -1                              # pin 1 / A end is at -X
+PIN1_SIDE = +1                              # pin 1 / A end is at +X
 
 
 def box(x0, y0, z0, dx, dy, dz):

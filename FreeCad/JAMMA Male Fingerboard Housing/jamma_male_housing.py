@@ -86,7 +86,9 @@ BOSS_GAP   = 0.5    # gap between the column and the PCB faces (room for solder 
 
 # --- engraved labels ---
 # Read with the wires towards you and the fingers pointing away. Looking at the parts side
-# (pins 1-28) that way, pin 1 is on the left = +X here; pin A is right under it.
+# that way, pin 1 is on the RIGHT = -X here (as on a game board: parts side up, fingers away,
+# power pins on the right); pin A is right under it.
+PIN1_SIDE   = -1               # pin 1 / A end is at -X
 LABEL_DEPTH = 0.6
 LABEL_FONT  = "Ubuntu-B.ttf"   # from FreeCAD's fonts folder, or a full path to a .ttf
 SIDE_LABELS = {                # face: [(text, cap height)], centred on the snout
@@ -321,7 +323,7 @@ def halves():
         top = top.cut(cyl(sx * SCREW_X, FRONT_SCREW_Y, -1, SCREW_D, PCB_T + 2))
     # labels: side names on the snout (or the tail), power pins at the pin 1 end
     ly = (Y1 + Y2) / 2 if SNOUT_L > 0 else Y1 - WING_L / 2
-    px, py = POWER_LABEL_POS or ((GROOVE_X / 2 + SCREW_X - HEAD_D / 2) / 2, Y0 + 8.0)
+    px, py = POWER_LABEL_POS or (PIN1_SIDE * (GROOVE_X / 2 + SCREW_X - HEAD_D / 2) / 2, Y0 + 8.0)
     top = engrave(engrave(top, SIDE_LABELS["top"], 0, ly, "top"), POWER_LABELS["top"], px, py, "top")
     bottom = engrave(engrave(bottom, SIDE_LABELS["bottom"], 0, ly, "bottom"), POWER_LABELS["bottom"], px, py, "bottom")
     return bottom.removeSplitter(), top.removeSplitter()
