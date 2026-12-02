@@ -87,6 +87,15 @@ linguetta resta identica (ponte a Z 13,5). Rimesso il perno di centraggio Ø1.2 
 DA VERIFICARE: `ATT_SP` (1,85 da foto), `RETE_SP`, `RETE_PASSO`. STL del tasto gia' orientati per la stampa.
 Modellino 3D: https://claude.ai/artifact/XjgEgpQdnprQFgU2GfDDeS
 
+## Fermacavi (02/12/2026)
+`fermacavi.FCStd` da `crea_fermacavi_freecad.py` (stesso stile, foglio `Parametri`): clip apribile avvitata al legno per ~10 cavetti
+da 1-1,3 mm in fila. Alex: "tipo a U, aperta da un lato", poi "va bene anche una clip che posso aprire e chiudere".
+Spalla con 2 orecchie ai lati (lungo Y, i cavi), una vite svasata per orecchia, dietro il canale (X <= FC_PAR):
+Alex aveva chiesto le viti di lato perche' col piede lungo era troppo lunga (41 -> 26,5 mm). Base sotto i cavi, braccio elastico (1,4 mm)
+con labbro a 0,3 mm dalla base (facce dritte, resta chiusa da sola) e linguetta per l'unghia (smusso 45 gradi sotto):
+si solleva ~1,8 mm (deformazione 1,2%), si infilano i cavi di lato. Si stampa in piano come montata (braccio a ponte):
+di fianco non si puo' piu' per via delle orecchie. Scartato lo scatto con montante a gancio: troppo corto, si spezzerebbe in PLA.
+
 ## Cartelle
 Questo modello: repo git ~/gitarea/talex/3d-print-lab, cartella `FreeCad/SMT 6in1 JAMMA Switcher Wall Mount/`.
 Documentazione della scheda (descrizione, foto complete, close up, componenti):

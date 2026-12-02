@@ -98,6 +98,17 @@ The switch sits above a 18 mm wooden panel. You press it from underneath through
   - The bridge lies on its side.
   - The extension stands upside down, grip on the bed and pin up.
 
+## Cable clip
+
+`fermacavi.FCStd` (script `crea_fermacavi_freecad.py`, STL `stl/fermacavi.stl`) is a clip that holds about ten 1–1.3 mm wires flat against the wood, in one row. It measures 26.5 × 28 × 4.4 mm.
+
+- Profile like a U on its side: a shoulder, a 1.2 mm base under the wires, and a flexible 1.4 mm arm over them. The channel is 14 × 1.8 mm.
+- Two ears beside the shoulder, one on each side along the wires, each with a countersunk wood screw. They stay behind the channel, so they do not get in the way of the wires leaving the clip.
+- The far side is open. The lip at the end of the arm stops 0.3 mm above the base, with straight faces, so the wires cannot slip out and the clip stays closed on its own.
+- To open it, lift the tab at the tip with a fingernail; it sits 3 mm above the wood. The arm bends about 1.8 mm, enough to slide the wires in from the side. Let go and it springs back.
+- Number and size of the wires: `N_CAVI`, `CAVO_D` in `Parametri`.
+- Print it flat, as mounted; the STL is already oriented. The arm prints as a bridge from the shoulder to the lip, and the tab has a 45° chamfer underneath, so no supports are needed. If the lip sticks to the base, lift the tab once to free it.
+
 ## Editing the model
 
 All dimensions live in the `Parametri` spreadsheet (height, wall positions `NSX1..6` / `NDX1..6`, mounting holes, rail clearances, joint, …). Change a cell and recompute (Ctrl+R).
