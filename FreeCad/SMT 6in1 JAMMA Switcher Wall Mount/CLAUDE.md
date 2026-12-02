@@ -75,10 +75,15 @@ Alex vuole cose semplici: niente staffa a scatola (deve saldare i fili prima), n
 La rete e' gia' fissata e i suoi fori non sono centrati sul foro (foto 01/12/2026: il piu' vicino a ~0,8 mm dal centro),
 quindi niente triangolo di 3 perni. Versione attuale (su idea di Alex):
 `prolunga_tasto` appoggia sulla rete, gambo Ø6 (si sposta ±1 nel foro da 8), esce dal legno con un'impugnatura zigrinata
-Ø10 (da Z 1 a 6) per girarla/spostarla; UN perno Ø1.2 fuori asse di 0,9 (raggiunge fori fino a 2,05 mm dal centro;
-in rete sfalsata passo 3 serve 1,73) sporge 1,5 mm; in cima incavo per il quadratino giallo + perno Ø1.2 nel mini foro.
+Ø10 (da Z 1 a 6,8) per girarla/spostarla; UN perno Ø1.2 fuori asse di 0,9 (raggiunge fori fino a 2,05 mm dal centro;
+in rete sfalsata passo 3 serve 1,73) sporge 1,5 mm; in cima incavo tondo per il quadratino giallo + perno Ø1.2 nel mini foro.
 Lo switch capovolto appoggia per gravita' sulla prolunga; `linguetta_tasto` = ponticello alto 12,3 avvitato al legno,
-0,4 mm sopra il dorso dello switch (premendo sale di 0,4, batte e scatta). Gambe ai lati X, piedini liberi sui lati Y.
+0,4 mm sopra il dorso dello switch (premendo sale di 0,4, batte e scatta) + `LG_RIALZO` 3,2 mm: correzione empirica
+(01/12/2026, legno 18 mm: la linguetta stampata funzionava solo con 2 rondelle sotto ogni piede, 3,2 mm in tutto; causa
+non chiarita, forse rete non a filo o attuatore piu' alto). Scivoli tra gambe e piedi (Part::Wedge), fino a 0,5 dalla svasatura.
+Con le rondelle restava un po' di gioco prima del clic: Alex ha provato un tappino 4x4 sul quadratino giallo e andava bene
+quello da 0,8 mm (02/12/2026). Il tappino ora e' dentro la prolunga: `GRIP_H` 5,0 -> 5,8, e `LG_RIALZO` 3,2 -> 2,4 cosi' la
+linguetta resta identica (ponte a Z 13,5). Rimesso il perno di centraggio Ø1.2 x 0,6 nel mini foro.
 DA VERIFICARE: `ATT_SP` (1,85 da foto), `RETE_SP`, `RETE_PASSO`. STL del tasto gia' orientati per la stampa.
 Modellino 3D: https://claude.ai/artifact/XjgEgpQdnprQFgU2GfDDeS
 

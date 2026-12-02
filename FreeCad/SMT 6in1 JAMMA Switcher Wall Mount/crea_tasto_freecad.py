@@ -14,10 +14,13 @@ Come funziona
   entro 2 mm dal centro del foro, e in una rete a fori sfalsati c'e' sempre un foro entro RETE_PASSO/sqrt(3) = 1.73 mm.
 - In cima all'impugnatura un incavo tondo (INC_D) accoglie il quadratino giallo e un perno (PERNO_D) entra nel suo
   mini foro. Lo switch, capovolto, appoggia per gravita' sulla prolunga (non va incollato).
-- La LINGUETTA e' un ponticello avvitato al legno con due viti: le gambe stanno ai lati del corpo dello switch (X),
+- La LINGUETTA e' un ponticello avvitato al legno con due viti, con uno scivolo tra ogni gamba e il suo piede: le gambe stanno ai lati del corpo dello switch (X),
   i piedini restano liberi sui due lati scoperti (Y). Il ponte e' LG_LIBERO sopra il dorso dello switch: premendo,
-  prolunga e switch salgono di LG_LIBERO, lo switch batte contro il ponte e scatta (corsa ~0.25 mm). Il perno rientra
+  prolunga e switch salgono di LG_LIBERO, lo switch batte contro il ponte e scatta. LG_RIALZO e' la correzione
+  trovata al montaggio con le rondelle (il modello da solo era 3.2 mm troppo basso) (corsa ~0.25 mm). Il perno rientra
   di LG_LIBERO + corsa: deve restare minore di PIN_FUORI. Se il legno e' piu' sottile di LG_LIBERO lo switch resterebbe premuto.
+- Al montaggio servivano 3.2 mm di rondelle sotto i piedi e poi un tappino da 0.8 sul quadratino: il tappino ora e'
+  dentro GRIP_H, le rondelle in LG_RIALZO (3.2 - 0.8).
 - Montaggio: prolunga nel foro; la si gira e sposta tenendo l'impugnatura finche' il perno cade in un foro della rete
   (si sente). Switch sopra (quadratino nell'incavo), poi linguetta centrata sullo switch, viti.
 
@@ -55,7 +58,7 @@ PARAMETRI = [
     ('PR_D', 6.0, 'diametro del gambo: nel foro da 8 si sposta di 1 mm per lato'),
     ('GRIP_D', 10.0, 'diametro impugnatura sopra il legno'),
     ('GRIP_Z0', 1.0, 'distanza impugnatura - legno (a riposo la prolunga appoggia sulla rete, non sul legno)'),
-    ('GRIP_H', 5.0, 'altezza impugnatura'),
+    ('GRIP_H', 5.8, 'altezza impugnatura (5.0 + 0.8 del tappino provato al montaggio il 01/12/2026)'),
     ('GRIP_N', 12.0, 'scanalature dell\'impugnatura'),
     ('INC_D', 6.2, 'incavo tondo che accoglie il quadratino (anche ruotato: diagonale 5.7)'),
     ('INC_P', 1.0, 'profondita\' incavo'),
@@ -70,6 +73,8 @@ PARAMETRI = [
     ('LG_PAR', 2.0, 'spessore delle gambe ai lati dello switch'),
     ('LG_GIOCO', 0.25, 'gioco per lato tra corpo dello switch e gambe'),
     ('LG_LIBERO', 0.4, 'gioco tra dorso dello switch e ponte: lo switch sale di tanto prima di scattare'),
+    ('LG_RIALZO', 2.4, 'correzione misurata al montaggio: 2 rondelle (3.2 mm) sotto i piedi, meno 0.8 ora in GRIP_H'),
+    ('RAMPA_GIOCO', 0.5, 'distanza tra piede dello scivolo e svasatura della vite'),
     ('LG_L', 38.0, 'lunghezza totale'),
     ('LG_PIEDE', 2.5, 'spessore dei piedi con le viti'),
     ('VITE_X', 14.0, 'distanza viti dal centro'),
@@ -82,8 +87,10 @@ DERIVATI = [
     ('Z_CIMA', 'GRIP_Z0 + GRIP_H', 'cima della prolunga (bordo dell\'incavo)'),
     ('Z_FONDO', '-LEGNO', 'base della prolunga, appoggiata sulla rete'),
     ('Z_FACCIA', 'Z_CIMA - INC_P + ATT_SP', 'faccia dello switch (appoggiato sulla prolunga)'),
-    ('Z_PONTE', 'Z_FACCIA + SW_H + LG_LIBERO', 'sotto del ponte della linguetta'),
+    ('Z_PONTE', 'Z_FACCIA + SW_H + LG_LIBERO + LG_RIALZO', 'sotto del ponte della linguetta'),
     ('X_IN', 'SW_L / 2 + LG_GIOCO', 'filo interno delle gambe'),
+    ('X_FUORI', 'X_IN + LG_PAR', 'filo esterno delle gambe'),
+    ('RAMPA_X', 'VITE_X - SVASO_D / 2 - RAMPA_GIOCO', 'dove lo scivolo incontra il piede'),
     ('PIN_L', 'RETE_SP + PIN_FUORI', 'lunghezza perno'),
 ]
 
@@ -148,6 +155,20 @@ def cono(nome, x, y, z, d1, d2, h):
     return _pos(o, x, y, z)
 
 
+def scivolo(nome, x_gamba, x_piede, z0, z1):
+    """rampa triangolare: base sul piede da x_gamba a x_piede (quota z0), punta contro la gamba a quota z1"""
+    o = doc.addObject('Part::Wedge', nome)
+    o.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), 90)  # Y locale -> Z, Z locale -> -Y
+    for k, v in (('Ymin', z0), ('Ymax', z1), ('Zmin', '-LG_W / 2'), ('Zmax', 'LG_W / 2'),
+                 ('Z2min', '-LG_W / 2'), ('Z2max', 'LG_W / 2')):
+        o.setExpression(k, E(v))
+    o.setExpression('Xmin', E('min(%s; %s)' % (x_gamba, x_piede)))
+    o.setExpression('Xmax', E('max(%s; %s)' % (x_gamba, x_piede)))
+    o.setExpression('X2min', E(x_gamba))
+    o.setExpression('X2max', E(x_gamba))
+    return o
+
+
 def fuse(nome, forme, refine=True):
     o = doc.addObject('Part::MultiFuse', nome)
     o.Shapes = forme
@@ -172,6 +193,8 @@ pieno = fuse('linguetta_pieno', [
     box('lg_gamba_dx', 'X_IN', 'X_IN + LG_PAR', Y0, Y1, 0, 'Z_PONTE'),
     box('lg_piede_sx', '-LG_L / 2', '-X_IN', Y0, Y1, 0, 'LG_PIEDE'),
     box('lg_piede_dx', 'X_IN', 'LG_L / 2', Y0, Y1, 0, 'LG_PIEDE'),
+    scivolo('lg_scivolo_dx', 'X_FUORI', 'RAMPA_X', 'LG_PIEDE - 0.01', 'Z_PONTE + LG_SP'),
+    scivolo('lg_scivolo_sx', '-X_FUORI', '-RAMPA_X', 'LG_PIEDE - 0.01', 'Z_PONTE + LG_SP'),
 ])
 viti = []
 for s, lato in ((1, 'dx'), (-1, 'sx')):
@@ -235,6 +258,7 @@ assert q['PIN_FUORI'] > q['LG_LIBERO'] + CORSA + 0.3, 'perno troppo corto per ar
 assert q['X_IN'] - q['GRIP_D'] / 2 - q['LG_GIOCO'] > 0.4, 'l\'impugnatura tocca le gambe della linguetta'
 assert all(linguetta.Shape.common(doc.getObject('sw_piedino_%d' % i).Shape).Volume < 1e-6 for i in range(4)), 'la linguetta tocca i piedini'
 assert linguetta.Shape.common(switch.Shape).Volume < 1e-6 and linguetta.Shape.common(prolunga.Shape).Volume < 1e-6, 'collisione'
+assert q['PERNO_D'] < q['STELO_FORO'] - 0.3, 'perno di centraggio troppo grosso per il mini foro'
 
 if App.GuiUp:
     linguetta.ViewObject.ShapeColor = (0.30, 0.45, 0.80)
@@ -252,10 +276,10 @@ print('Salvato:', NOME_FILE)
 import Mesh
 import MeshPart
 os.makedirs(os.path.join(CARTELLA, 'stl'), exist_ok=True)
-for vecchio in ('staffa_tasto.stl', 'prolunga_tasto_1.stl', 'prolunga_tasto_2.stl', 'prolunga_tasto_3.stl'):
+for vecchio in ['staffa_tasto.stl'] + ['%s_%d.stl' % (n, v) for n in ('prolunga_tasto', 'mollettina_tasto', 'tappino_tasto') for v in (1, 2, 3)]:
     if os.path.exists(os.path.join(CARTELLA, 'stl', vecchio)):
         os.remove(os.path.join(CARTELLA, 'stl', vecchio))
-for o, gradi in ((linguetta, 90), (prolunga, 180)):
+for o, gradi in [(linguetta, 90), (prolunga, 180)]:
     s = o.Shape.copy()
     s.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), gradi)
     bb = s.BoundBox

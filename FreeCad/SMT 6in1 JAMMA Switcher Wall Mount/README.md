@@ -82,8 +82,8 @@ The switch sits above a 18 mm wooden panel. You press it from underneath through
   - The 6 mm shaft can move about 1 mm each way in the hole, as well as turn.
   - A single 1.2 mm pin, 0.9 mm off-axis, goes through a grille hole and sticks out 1.5 mm, so you can find the button by touch.
   - Holding the grip, you can always bring the pin over a grille hole: the nearest hole is never more than 1.73 mm from the centre, and the pin reaches 2.05 mm.
-  - The top of the grip has a round recess for the yellow square stem, with a small pin that goes into the stem's hole.
-- `linguetta_tasto`: a bridge over the switch, held by two wood screws (3–3.5 mm). The switch rests upside down on the extension, between the bridge legs, with no glue. The switch legs stay free on the two open sides.
+  - The top of the grip has a round recess for the yellow square stem, with a small pin that goes into the stem's hole. The grip is 0.8 mm taller than the first print: that is the 0.8 mm cap that removed the free play at fitting.
+- `linguetta_tasto`: a bridge over the switch, held by two wood screws (3–3.5 mm), with a sloped ramp between each leg and its foot. Its height includes `LG_RIALZO`, a correction found at fitting: the first print needed two 1.6 mm washers under each foot (3.2 mm), and 0.8 mm of that now comes from the taller grip, so `LG_RIALZO` is 2.4. The bridge itself is the same height as with the washers. The switch rests upside down on the extension, between the bridge legs, with no glue. The switch legs stay free on the two open sides.
 - Order:
   1. Drop the extension into the hole.
   2. Turn and shift it by the grip until the pin drops into a grille hole.
