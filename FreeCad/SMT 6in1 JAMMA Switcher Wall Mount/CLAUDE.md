@@ -21,8 +21,22 @@ Lo script rigenera anche gli STL in `stl/`.
 - Supporto avvitato a una parete verticale del cabinato (equivale al montaggio in piano).
 - Installazione decisa (29/11/2026, foto in `imgs/cabinato_retro_*.jpg`): parete frontale interna del cabinato (di fronte allo sportello,
   sotto il telaio del monitor), lato componenti verso lo sportello. Visto dallo sportello: pettine JAMMA a DESTRA,
-  fermi a sinistra, lato 286 in ALTO, morsettiere in BASSO. Le schede gioco vanno su un ripiano sopra l'alimentatore
-  (a destra, sul fondo); la Pandora resta sulla parete sinistra. Destra/sinistra di Alex = guardando da dietro.
+  fermi a sinistra, lato 286 in ALTO, morsettiere in BASSO. La Pandora resta sulla parete sinistra.
+  Destra/sinistra di Alex = guardando da dietro.
+  Aggiornamento 03/12/2026: l'alimentatore non e' piu' sul fondo, e' avvitato alla parete DESTRA, un po' piu' in alto della Pandora.
+  Il ripiano sopra l'alimentatore e' scartato. Proposta (da confermare): 2 CPS1 SF2 in plexi (320 x 247 x 69) + 2 Tekken 3 System 12
+  nel case stampato (~267 x 225 x 49) in piedi sul fondo, al centro a ~18 cm dalla parete frontale, col pettine JAMMA in alto,
+  Alex vuole un sistema MODULARE (cambiare/aggiungere schede cambiando solo i loro supporti): 2 profilati 2020 da 500 mm sul fondo,
+  paralleli alla parete frontale, interasse 200; ogni scheda ha un modulo di testa (culla + battuta + canale verticale alto 45% della
+  scheda, max 150) e uno di coda (culla + battuta). Ogni modulo e' a SELLA (Alex temeva che con 1 vite ruotasse): scanalatura 20,4 x 20
+  che calza sul profilato, base che scende fino al fondo (appoggia sul legno), linguetta 6 mm nella cava + 2 M5 svasate con dado a T
+  a 13 mm dai fianchi. Binari fissati solo con tappi alle estremita' (M5 nel foro centrale + 2 viti a legno). Linea di testa
+  (estremita' frontale delle schede) 25 mm davanti al centro del binario di testa. Sede = spessore + 3 (1 gioco + feltro 1 mm per parete:
+  con +1 il feltro non ci stava), viti a 15 mm dai fianchi, testa 1 mm sotto il fondo culla, dadi a T a scivolo con sfera, pareti 8 (Alex: le 4 mm
+  sembravano fini per le CPS1, ~2-2,5 kg; con 1 g laterale 4 mm -> ~11 MPa, 8 mm -> ~3 MPa), culle lunghe 80, base 6, battute 6,
+  appoggio a 26 mm dal fondo, almeno 10 mm tra moduli. PETG, 5 perimetri, 40% gyroid; testa CPS1 stampata coricata su un fianco.
+  Nessun pezzo in comune tra due schede. Slot 1-2 SF2, 3 libero, 4-5 Tekken, 6 Pandora.
+  Modello 3D: https://claude.ai/artifact/RKNv8LJSX7Ce8P7jHW3PnQ
 - Montaggio: la scheda non scorre lungo le guide (le saldature urtano i muretti): si appoggia sulle guide in basso
   (lato morsettiere, montate prima con i fermi), si ruota contro la parete, si spinge sui fermi; poi guide in alto (lato 286).
 - Attenzione all'orientamento: la terna del modello e' destrorsa (X, Y, Z verso i componenti). Vista dal lato componenti

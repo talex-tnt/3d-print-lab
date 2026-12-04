@@ -196,6 +196,10 @@ note((-14, LIP_Z - 1), "labbro: verso il GIOCATORE", (-60, 25))
 note((y_back_in + 4, BACK_Z - 1), "lato basso: verso il VETRO", (30, 12))
 note((y_front - 1, FLOOR_Z + 1), "il device scivola giù\nfino al labbro (pendenza 7°)", (-85, 2))
 note(tuple(touch), "il bordo alto si appoggia al vetro", (-95, 10))
+# bolt on the panel (round head) under the plate
+th = np.linspace(0, math.pi, 30)
+ax.add_patch(mp.Polygon(world(np.c_[6.25 * np.cos(th), 2.5 * np.sin(th)]), color="#777", ec="k", lw=0.6))
+note((3, 2.0), "bullone a testa tonda:\nsta nell'incavo sotto", (40, -45))
 # slope angle
 o = world([(-65, 0)])[0]
 ax.plot([o[0], o[0] + 45], [o[1], o[1]], "k--", lw=0.8)
@@ -220,7 +224,11 @@ ax2.text(0, -43, "%.0f mm (viti del posacenere)" % HOLE_SPACING, ha="center", fo
 ax2.text(0, PAD_BACK + 6, "↑ VETRO / MONITOR", ha="center", fontsize=10, weight="bold")
 ax2.text(0, -PAD_FRONT - 22, "↓ GIOCATORE", ha="center", fontsize=10, weight="bold")
 ax2.plot([-PAD_W / 2 + 2, PAD_W / 2 - 2], [y_lip_in] * 2, "k:", lw=0.8); ax2.plot([-PAD_W / 2 + 2, PAD_W / 2 - 2], [y_back_in] * 2, "k:", lw=0.8)
-ax2.text(-20, y_back_in - 4.5, "canale: il device va qui", ha="center", fontsize=8, color="w")
+ax2.add_patch(mp.FancyBboxPatch((-POCKET_W / 2 + BOLT_HEAD / 2, -POCKET_L / 2 + BOLT_HEAD / 2), POCKET_W - BOLT_HEAD,
+              POCKET_L - BOLT_HEAD, boxstyle="round,pad=%.1f" % (BOLT_HEAD / 2), fc="none", ec="w", ls="--", lw=1))
+ax2.text(0, -POCKET_L / 2 - 4, "incavo sotto: bullone fino a +-%.0f / +-%.1f mm dal centro" % (PLAY_X, PLAY_Y),
+         ha="center", fontsize=8, color="w")
+ax2.text(0, y_back_in + 2.5, "↓ canale: il device va qui ↓", ha="center", fontsize=8, color="w")
 ax2.set_aspect("equal"); ax2.set_xlim(-60, 60); ax2.set_ylim(-58, 38); ax2.axis("off")
 ax2.set_title("Vista dall'alto (uguale a sinistra e a destra)", fontsize=12)
 fig.text(0.03, 0.03, "1) togli il posacenere   2) appoggia il pezzo con il labbro alto verso di te   "

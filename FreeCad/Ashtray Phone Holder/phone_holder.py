@@ -50,6 +50,16 @@ HOLE_D     = 4.3      # clearance hole
 CB_D       = 9.0      # counterbore for the head
 UNDER_HEAD = 2.5      # plastic left under the head (head top ends ~0.5 mm below the floor)
 
+# --- bolt on the panel under the old ashtray (round head ~12-13 mm, 2-3 mm tall) ---
+# Its position differs from panel to panel (one is >1 cm off sideways and ~5 mm along the slope),
+# so the pocket under the plate is a wide rounded rectangle centred between the screws.
+BOLT_HEAD  = 13.0     # head diameter
+BOLT_H     = 3.6      # pocket depth (head 2-3 + clearance)
+PLAY_X     = 14.0     # how far off-centre the bolt may be, across the panel (each way)
+PLAY_Y     = 6.5      # ... and along the slope (each way)
+POCKET_W   = BOLT_HEAD + 2 * PLAY_X + 1.0     # pocket size (X)
+POCKET_L   = BOLT_HEAD + 2 * PLAY_Y + 1.0     # pocket size (Y)
+
 OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd()
 # ------------------------------------------------------------------------
 
@@ -128,6 +138,11 @@ except Exception as ex:
 for sx in (-HOLE_SPACING / 2, HOLE_SPACING / 2):
     holder = holder.cut(Part.makeCylinder(HOLE_D / 2, 60, V(sx, 0, -1)))
     holder = holder.cut(Part.makeCylinder(CB_D / 2, 60, V(sx, 0, UNDER_HEAD)))
+
+# pocket underneath for the bolt head
+pk = Part.makeBox(POCKET_W, POCKET_L, BOLT_H + 1, V(-POCKET_W / 2, -POCKET_L / 2, -1))
+pk = pk.makeFillet(BOLT_HEAD / 2, [e for e in pk.Edges if e.BoundBox.ZLength > BOLT_H])
+holder = holder.cut(pk)
 holder = holder.removeSplitter()
 
 # ---------------- checks ----------------
@@ -135,6 +150,13 @@ bb = holder.optimalBoundingBox()
 print("plate: X %.1f..%.1f  Y %.1f..%.1f  max height %.1f" % (bb.XMin, bb.XMax, bb.YMin, bb.YMax, bb.ZMax))
 print("channel: floor Z %.1f, lip %.1f above the floor, back wall %.1f above the floor" % (
     FLOOR_Z, LIP_Z - FLOOR_Z, BACK_Z - FLOOR_Z))
+roof = FLOOR_Z - BOLT_H
+print("bolt pocket: %.0f x %.0f x %.1f mm (bolt may be off by +-%.0f / +-%.1f), plastic above it %.1f mm %s" % (
+    POCKET_W, POCKET_L, BOLT_H, PLAY_X, PLAY_Y, roof, "OK" if roof >= 1.5 else "<-- TOO THIN"))
+for sx in (-HOLE_SPACING / 2, HOLE_SPACING / 2):
+    gap = abs(sx) - POCKET_W / 2 - CB_D / 2
+    if gap < 2:
+        print("WARNING: bolt pocket only %.1f mm from the screw hole at x=%+.0f" % (gap, sx))
 print("screw heads: counterbore %.1f deep from the floor (pan head ~2.5)" % (FLOOR_Z - UNDER_HEAD))
 if CB_D > CH_W - 2 * CH_R:
     print("WARNING: counterbore wider than the flat part of the floor")
