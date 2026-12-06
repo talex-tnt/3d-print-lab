@@ -453,3 +453,69 @@ bb = cp.BoundBox
 cp.translate(App.Vector(-bb.Center.x, -bb.Center.y, -bb.ZMin))
 Mesh.Mesh(cp.tessellate(0.01)).write(os.path.join(OUT_DIR, "drill_clip.stl"))
 print("drill_clip.stl", cp.BoundBox)
+
+
+# ------------- section sheet (sections.png) -------------
+def section_sheet(path, panels, xlim):
+    """Sections through the model: panels = [dict(title, axis 'z'|'y', val, objs=[(shape, colour, alpha)], ylim[, xlim, h])]."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.path import Path
+        from matplotlib.patches import PathPatch
+    except ImportError:
+        print("matplotlib missing: sections.png not updated")
+        return
+    big = 1000
+
+    def cut(shape, axis, val):
+        if axis == "z":
+            pts, ax = [(-big, -big, val), (big, -big, val), (big, big, val), (-big, big, val)], (0, 1)
+        else:
+            pts, ax = [(-big, val, -big), (big, val, -big), (big, val, big), (-big, val, big)], (0, 2)
+        v = [App.Vector(*q) for q in pts]
+        return shape.common(Part.Face(Part.makePolygon(v + [v[0]]))), ax
+
+    n = len(panels)
+    hs = [p.get("h", 1.0) for p in panels]
+    fig, axs = plt.subplots(n, 1, figsize=(10, sum(hs) * 3.3), gridspec_kw={"height_ratios": hs})
+    for a, p in zip(axs, panels):
+        for shape, colour, alpha in p["objs"]:
+            sec, ax = cut(shape, p["axis"], p["val"])
+            for f in sec.Faces:
+                verts, codes = [], []
+                for w in [f.OuterWire] + [w for w in f.Wires if not w.isSame(f.OuterWire)]:
+                    xy = [(q[ax[0]], q[ax[1]]) for q in w.discretize(Deflection=0.02)]
+                    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(xy, xy[1:] + xy[:1]))
+                    if (area > 0) != w.isSame(f.OuterWire):
+                        xy = xy[::-1]
+                    verts += xy + [xy[0]]
+                    codes += [Path.MOVETO] + [Path.LINETO] * (len(xy) - 1) + [Path.CLOSEPOLY]
+                a.add_patch(PathPatch(Path(verts, codes), facecolor=colour, edgecolor="#333", lw=0.4, alpha=alpha))
+        a.set_aspect("equal")
+        a.set_xlim(*p.get("xlim", xlim))
+        a.set_ylim(*p["ylim"])
+        a.grid(alpha=0.3)
+        a.set_title(p["title"], fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=100)
+    plt.close(fig)
+    print("sections.png written")
+
+
+G, L, PCBC, GLUEC = "#808080", "#a6a6a6", "#4caf50", "#ffd54f"
+section_sheet(os.path.join(OUT_DIR, "sections.png"), [
+    dict(title="bottom half, section Z=-2 (cavity, funnel, screw columns)", axis="z", val=-2,
+         objs=[(b, G, 1)], ylim=(-2, 62)),
+    dict(title="top half, section Z=0.7 (PCB pocket, screw holes through the notches) + PCB", axis="z", val=0.7,
+         objs=[(t, L, 1), (p, PCBC, 0.7)], ylim=(-2, 62)),
+    dict(title="top half, section Z=7.6: engraved labels (drawn fingers down; they read upright with the wires towards you)",
+         axis="z", val=Z_TOP - LABEL_DEPTH / 2, objs=[(t, L, 1)], ylim=(-2, 62)),
+    dict(title="bottom half: engraved labels (seen from above, through the part)", axis="z",
+         val=Z_BOT + LABEL_DEPTH / 2, objs=[(b, G, 1)], ylim=(-2, 62)),
+    dict(title=f"section Y={FRONT_SCREW_Y} (XZ) through the front screws", axis="y", val=FRONT_SCREW_Y, h=0.45,
+         objs=[(t, L, 1), (b, G, 1), (g, GLUEC, 0.7), (p, PCBC, 1)], ylim=(-8, 9)),
+    dict(title="section Y=34 (XZ) through the funnel and the rear screws", axis="y", val=34, h=0.45,
+         objs=[(t, L, 1), (b, G, 1)], ylim=(-8, 9)),
+], (-72, 72))

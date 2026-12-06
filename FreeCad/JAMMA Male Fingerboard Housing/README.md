@@ -95,4 +95,4 @@ Then run:
 "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" jamma_male_housing.py
 ```
 
-This regenerates the `.FCStd` and all the STLs (housing and clip) and prints the main sizes, the keep-out zone and an interference check (halves, PCB, glue and screws; clip on both edges, PCB, glue and drill). The clip settings are the `CLIP_*` parameters.
+This regenerates the `.FCStd`, all the STLs (housing and clip) and `sections.png` and prints the main sizes, the keep-out zone and an interference check (halves, PCB, glue and screws; clip on both edges, PCB, glue and drill). The clip settings are the `CLIP_*` parameters.
