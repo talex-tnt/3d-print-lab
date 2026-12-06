@@ -190,5 +190,5 @@ for i, a in enumerate(objs):
 print("overlaps:", bad if bad else "none")
 
 doc.recompute()
-doc.saveAs(os.path.join(HERE, "rack_assembly.FCStd"))
+doc.saveAs(os.path.normpath(os.path.join(HERE, "..", "rack_assembly.FCStd")))
 print("wrote rack_assembly.FCStd")

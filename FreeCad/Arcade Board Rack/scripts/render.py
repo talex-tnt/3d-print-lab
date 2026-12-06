@@ -68,5 +68,5 @@ a3.set_title("Section along the middle of the ledge: countersunk screw holes in 
 a3.set_aspect("equal"); a3.axis("off")
 
 plt.tight_layout()
-plt.savefig(os.path.join(HERE, "sections.png"), dpi=110)
+plt.savefig(os.path.join(HERE, "..", "imgs", "sections.png"), dpi=110)
 print("wrote sections.png")

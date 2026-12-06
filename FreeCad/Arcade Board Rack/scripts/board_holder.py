@@ -65,7 +65,7 @@ HOLDERS = [
 # the part the holder grips (44..219 mm above the floor), so no notch is needed.
 ]
 
-OUT_DIR = HERE
+OUT_DIR = os.path.join(HERE, "..", "stl")
 # ------------------------------------------------------------------------
 
 Z_BOT = max(-(LEDGE_H + SADDLE_FLOOR + STRIP_UP - FLOOR_GAP), STRIP_H - MAX_H)   # holder bottom, strip coords

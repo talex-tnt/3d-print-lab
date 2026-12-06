@@ -51,7 +51,7 @@ SCREW_D   = 3.8       # 2 vertical holes for 3.5 x 25 mm wood screws into the to
 SCREW_HEAD = 7.5      # countersunk flush in the floor of pockets SCREW_POCKETS (the batten rests on them)
 SCREW_POCKETS = (0, 2)
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd()
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd(), "..", "stl")
 # ------------------------------------------------------------------------
 
 SLOT_W = BATTEN_T + BATTEN_CLR

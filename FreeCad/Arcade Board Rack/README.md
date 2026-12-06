@@ -10,10 +10,10 @@ This folder will hold all the printed parts. Done so far:
 
 | Part | Status |
 |---|---|
-| Batten saddle modules (4 per ledge) | ✅ `batten_saddle.py` |
-| Dock strips screwed to the batten (6 and 4 docks) | ✅ `dock_strip.py` |
-| Board holders (CPS1, System 12) | ✅ `board_holder.py` |
-| Whole rack assembled in the cabinet | ✅ `assembly.py` → `rack_assembly.FCStd` |
+| Batten saddle modules (4 per ledge) | ✅ `scripts/batten_saddle.py` |
+| Dock strips screwed to the batten (6 and 4 docks) | ✅ `scripts/dock_strip.py` |
+| Board holders (CPS1, System 12) | ✅ `scripts/board_holder.py` |
+| Whole rack assembled in the cabinet | ✅ `scripts/assembly.py` → `rack_assembly.FCStd` |
 
 ## Batten saddle modules
 
@@ -27,19 +27,19 @@ A row of modules along the top edge of each plywood ledge holds the ends of the 
 - **On the ledge:** the module sits on the 17 mm plywood edge and is fixed with 2 vertical 3.5 × 25 mm countersunk wood screws into the edge, in the floor of pockets 1 and 3 (flush: the batten rests on them). No skirt (`SKIRT_H = 0`); set `SKIRT_H` > 0 to get a skirt down the inner face instead.
 - **Size:** 17.3 × 96.4 × 70 mm (end module 100.4 long), about 41 cm³.
 
-![Sections](sections.png)
+![Sections](imgs/sections.png)
 
 ## Dock strips
 
 Screwed flat on the face of a batten, the face towards the boards. Each dock is a vertical dovetail socket, open on top and closed at the bottom. A board holder, printed for its own board, has two matching tongues that go into two docks: it slides in from above and rests on the socket floor. To change a board you lift its holders out and drop the new ones in; the strips stay where they are.
 
 - **Two sizes:** 6 docks (150 mm, the most that fits the A1 mini bed comfortably) and 4 docks (100 mm). The docks are 25 mm apart and sit 12.5 mm from the strip ends, so strips laid end to end keep the 25 mm pitch. The strips can go anywhere along the batten.
-- **Dovetail:** 10 mm wide at the front, 16 mm at the back, 5 mm deep; its sides lean 31°, so it prints without supports. `tongue_profile()` in the script gives the matching tongue, with 0.2 mm play per face.
+- **Dovetail:** 10 mm wide at the front, 16 mm at the back, 5 mm deep; its sides lean 31°, so it prints without supports. `tongue_profile()` in the script gives the matching tongue, with 0.1 mm play per face (chosen with the test print).
 - **Strip:** 70 mm tall, as tall as the batten: lined up flush with its top and bottom edges, it goes on straight. 8.5 mm thick, 4 mm floor under the sockets.
 - **Fixing:** 1 countersunk 4 × 16 chipboard screw at the back of each socket. A holder's tongue covers the head when the dock is used. The screw goes 12.5 mm into the 19.5 mm chipboard, so it does not come out the other side.
 - **How many:** a CPS1 sits centred on a dock, a System 12 half way between two (see the tongues below), so boards are 100 mm apart between two CPS1, 87.5 between a CPS1 and a System 12, 75 between two System 12. The 6 boards take 511 mm: per batten, 3 strips of 6 and 1 of 4 end to end (550 mm, centred), 6 + 2 strips in all. You can also use fewer and put them only where the boards are.
 
-![Dock strip](dock_sections.png)
+![Dock strip](imgs/dock_sections.png)
 
 ## Board holders
 
@@ -57,24 +57,26 @@ One at each end of a board. The two tongues drop into two docks; below it a vert
 | `holder_cps1_head.stl` (CPS1 plexi 320 × 247 × 68.5) | 3 | 71.5 | 83.5 × 52 × 175 |
 | `holder_cps1_tail.stl` | 3 | 71.5 | 83.5 × 70 × 175 |
 
-![Board holders](holder_sections.png)
+![Board holders](imgs/holder_sections.png)
 
 ## Parts
 
 | File | Qty | What it is |
 |---|---|---|
-| `batten_saddle.stl` | 6 | Saddle module, standing on its floor: per ledge 2 central + 1 outer |
-| `batten_saddle_end.stl` | 2 | End module, 1 per ledge: front on the right, back on the left |
-| `batten_saddle.py` | – | Parametric FreeCAD script that generates the STL |
-| `render.py` | – | Regenerates `sections.png` |
-| `dock_strip_6.stl` | 6 | Strip of 6 docks, lying on its back face |
-| `dock_strip_4.stl` | 2 | Strip of 4 docks, one per batten |
-| `dock_strip.py` | – | Parametric FreeCAD script for both strips (and the tongue profile for the holders) |
-| `render_dock.py` | – | Regenerates `dock_sections.png` |
-| `holder_*.stl` | 12 | Board holders for 3 + 3 boards (table above), standing as they print |
-| `board_holder.py` | – | Parametric FreeCAD script for the holders |
-| `render_holder.py` | – | Regenerates `holder_sections.png` |
-| `assembly.py` | – | Builds the whole rack in the cabinet from the three part scripts |
+| `stl/batten_saddle.stl` | 6 | Saddle module, standing on its floor: per ledge 2 central + 1 outer |
+| `stl/batten_saddle_end.stl` | 2 | End module, 1 per ledge: front on the right, back on the left |
+| `scripts/batten_saddle.py` | – | Parametric FreeCAD script that generates the STL |
+| `scripts/render.py` | – | Regenerates `imgs/sections.png` |
+| `stl/dock_strip_6.stl` | 6 | Strip of 6 docks, lying on its back face |
+| `stl/dock_strip_4.stl` | 2 | Strip of 4 docks, one per batten |
+| `scripts/dock_strip.py` | – | Parametric FreeCAD script for both strips (and the tongue profile for the holders) |
+| `scripts/render_dock.py` | – | Regenerates `imgs/dock_sections.png` |
+| `stl/holder_*.stl` | 12 | Board holders for 3 + 3 boards (table above), standing as they print |
+| `scripts/board_holder.py` | – | Parametric FreeCAD script for the holders |
+| `scripts/render_holder.py` | – | Regenerates `imgs/holder_sections.png` |
+| `stl/test/test_dock_3.stl`, `test_tongue_c01/02/03.stl` | 1 each | Quick dovetail fit test: a 3-dock strip and two-tongue plates with 0.1 / 0.2 / 0.3 mm play per face (1–3 notches on the top edge). Set `TONGUE_CLR` in `dock_strip.py` to the one that fits, then run `board_holder.py` |
+| `scripts/test_dovetail.py` | – | Generates the test pieces |
+| `scripts/assembly.py` | – | Builds the whole rack in the cabinet from the three part scripts |
 | `rack_assembly.FCStd` | – | The only FreeCAD model: every part, assembled in the cabinet |
 
 Felt: self-adhesive, 1 mm, on the inner walls of the holders.
@@ -87,12 +89,27 @@ Hardware: 1 countersunk chipboard screw 4 × 16 mm per dock (44 for 6 strips of 
 
 Axes: X across the cabinet (+X = left as seen from the door), Y towards the front wall, Z up; origin on the floor, centred, on the line of the board heads. Board centres, from the right: −212.5, −112.5, −12.5 (CPS1), +75, +150, +225 (System 12) mm. Cabinet measured inside: 665 mm wall to wall (`INNER_W`, the outer faces of the ledges) and 565 mm deep (`FLOOR_D`). Between the ledges there are 631 mm; the 6 boards take 511. Battens: 657 mm long. Head line of the boards 146 mm from the front wall.
 
-Run with `freecadcmd assembly.py`. Colours are not saved when the file is built headless.
+Run with `freecadcmd scripts/assembly.py`. Colours are not saved when the file is built headless.
 
 ## Before printing: check these measurements
 
 1. **Ledge thickness:** about 17 mm (`LEDGE_T`). Measure it with a caliper at the points where the saddles will go.
 2. **Batten thickness:** 19.5 mm (`BATTEN_T`). Chipboard varies a little: if the batten is tight in a test print, raise `BATTEN_CLR`.
+
+## Print list (6 boards: 3 CPS1 + 3 System 12)
+
+Folders: `stl/` parts to print, `stl/test/` fit-test pieces, `imgs/` section drawings, `scripts/` the FreeCAD scripts (run them from anywhere: they write into these folders); `rack_assembly.FCStd` stays at the top.
+
+- [x] `stl/test/test_dock_3.stl` + `test_tongue_c01.stl` – fit test (done: 0.1 mm fits, `TONGUE_CLR = 0.1`)
+- [x] `stl/batten_saddle_end.stl` × 2 – 1 per ledge
+- [x] `stl/batten_saddle.stl` × 6 – per ledge 1 outer + 2 central
+- [ ] `stl/dock_strip_6.stl` × 6 – 3 per batten
+- [ ] `stl/dock_strip_4.stl` × 2 – 1 per batten
+- [ ] `stl/holder_s12.stl` × 6 – 2 per System 12 board
+- [ ] `stl/holder_cps1_head.stl` × 3 – 1 per CPS1 board
+- [ ] `stl/holder_cps1_tail.stl` × 3 – 1 per CPS1 board
+
+Total: 28 parts (plus the test pieces). Print one holder first and slide it into a strip: the real tongues are 66 mm long, the test ones 21 mm.
 
 ## Printing (Bambu Lab A1 mini)
 
@@ -110,11 +127,11 @@ Run with `freecadcmd assembly.py`. Colours are not saved when the file is built 
 All dimensions are parameters at the top of `batten_saddle.py`, `dock_strip.py` and `board_holder.py`. Then run:
 
 ```bash
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" batten_saddle.py
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" render.py
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" dock_strip.py
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" render_dock.py
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" board_holder.py
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" render_holder.py
-"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" assembly.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/batten_saddle.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/render.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/dock_strip.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/render_dock.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/board_holder.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/render_holder.py
+"/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" scripts/assembly.py
 ```

@@ -73,5 +73,5 @@ axs[1].set_title("From above: System 12 holder\n(tongues in two neighbouring doc
 axs[2].set_title("From above: CPS1 head and tail holders\n(tongues 50 mm apart, one dock free between)", fontsize=10)
 
 plt.tight_layout()
-plt.savefig(os.path.join(HERE, "holder_sections.png"), dpi=110)
+plt.savefig(os.path.join(HERE, "..", "imgs", "holder_sections.png"), dpi=110)
 print("wrote holder_sections.png")

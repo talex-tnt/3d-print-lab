@@ -31,7 +31,7 @@ FLOOR_T   = 4.0       # socket floor: the holder rests on it
 DT_NECK   = 10.0      # width at the front face of the strip
 DT_BASE   = 16.0      # width at the back of the socket (undercut)
 DT_DEPTH  = 5.0       # depth of the socket (Y)
-TONGUE_CLR = 0.2      # play per face, for the holders (printed in this file only as a check)
+TONGUE_CLR = 0.1      # play per face, for the holders (0.1 chosen with the test_dovetail.py print)
 MOUTH_CH  = 1.0       # chamfer on the socket mouth, on top
 
 # 1 countersunk screw at the back of each socket, hidden by the holder's tongue
@@ -39,7 +39,7 @@ SCREW_D   = 4.4       # 4 mm chipboard screws, 4 x 16 (BACK_T + 12.5 in the 19.5
 SCREW_HEAD = 8.2      # countersink diameter
 SCREW_Z   = 35.0      # height of the screws
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd()
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd(), "..", "stl")
 # ------------------------------------------------------------------------
 
 T = BACK_T + DT_DEPTH                     # strip thickness
@@ -101,7 +101,7 @@ print("strip %.1f mm thick; screw 4 x 16 goes %.1f mm into the 19.5 chipboard" %
 for n, (body, centres, L) in STRIPS.items():
     # export lying on the back face (the one against the batten): sockets open upwards, no supports
     placed = body.copy()
-    placed.rotate(V(0, 0, 0), V(1, 0, 0), -90)         # +Y (front) -> +Z
+    placed.rotate(V(0, 0, 0), V(1, 0, 0), 90)          # +Y (front) -> +Z: back face on the bed
     pb = placed.BoundBox
     placed.translate(V(-(pb.XMin + pb.XMax) / 2, -(pb.YMin + pb.YMax) / 2, -pb.ZMin))
     mesh = MeshPart.meshFromShape(Shape=placed, LinearDeflection=0.02, AngularDeflection=0.15, Relative=False)

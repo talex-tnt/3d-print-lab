@@ -76,5 +76,5 @@ a3.set_title("Section through a dock", fontsize=10)
 a3.set_aspect("equal"); a3.axis("off")
 
 plt.tight_layout()
-plt.savefig(os.path.join(HERE, "dock_sections.png"), dpi=110)
+plt.savefig(os.path.join(HERE, "..", "imgs", "dock_sections.png"), dpi=110)
 print("wrote dock_sections.png")
