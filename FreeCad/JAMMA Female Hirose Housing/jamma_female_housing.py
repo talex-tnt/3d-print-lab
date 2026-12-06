@@ -47,6 +47,13 @@ EXIT_ROUND = 1.5    # radius on the edges of the wire exit
 WING       = 5.0    # rear wings: how far they stick out on each side
 WING_L     = 12.0   # rear wings: length along Y
 ROUND      = 2.0    # radius of the vertical corners
+# concave cove on the two front corners: the housing is narrower right at the mouth, where it
+# may meet other edge fingers next to the JAMMA ones. The front stops in front of the ears must
+# stay: the cove only goes COVE_DEPTH back, at the outside wall.
+COVE_WALL  = 1.2    # wall left beside the connector at the mouth (0 = no cove)
+COVE_DEPTH = 3.0    # how far back the cove reaches at the outside wall
+COVE_R     = 10.0   # radius of the cove
+EAR_X      = 66.5   # half width over the connector ears (only for the front stop check)
 GROOVES    = (22.0, 26.0, 30.0)  # grip grooves on top/bottom faces, Y from the mouth
 GROOVE_W   = 2.0
 GROOVE_D   = 0.8
@@ -183,6 +190,22 @@ def engrave(body, lines, x, y, face):
     return body.cut(Part.makeCompound([f.extrude(App.Vector(0, 0, dz)) for f in blk.Faces]))
 
 
+def cove_center():
+    # circle of radius COVE_R through (C + COVE_WALL, 0) and (OUT_W / 2, COVE_DEPTH), centre in front
+    x0, y0, x1, y1 = C + COVE_WALL, 0.0, OUT_W / 2, COVE_DEPTH
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    dx, dy = x1 - x0, y1 - y0
+    L = math.hypot(dx, dy)
+    k = math.sqrt(COVE_R ** 2 - (L / 2) ** 2)
+    return mx + dy / L * k, my - dx / L * k
+
+
+def cove_y(x):
+    # how far back the cove reaches at half width x (0 where it doesn't)
+    xc, yc = cove_center()
+    return max(0.0, yc + math.sqrt(max(0.0, COVE_R ** 2 - (x - xc) ** 2))) if abs(x - xc) < COVE_R else 0.0
+
+
 def outer():
     h = Z_TOP - Z_BOT
     body = box(-OUT_W / 2, 0, Z_BOT, OUT_W, Y1, h)
@@ -194,6 +217,10 @@ def outer():
     vert = [e for e in body.Edges
             if abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) > h - 0.01]
     body = body.makeFillet(ROUND, vert)
+    if COVE_WALL > 0:
+        for sx in (-1, 1):
+            xc, yc = cove_center()
+            body = body.cut(cyl(sx * xc, yc, Z_BOT - 1, 2 * COVE_R, h + 2))
     for g in GROOVES:
         for z in (Z_TOP - GROOVE_D, Z_BOT):
             body = body.cut(box(-GROOVE_X / 2, g - GROOVE_W / 2, z, GROOVE_X, GROOVE_W, GROOVE_D))
@@ -308,6 +335,10 @@ def screws():
 b, t = halves()
 k = connector()
 print(f"outside {OUT_W + 2 * WING:.1f} x {Y2:.1f} x {Z_TOP - Z_BOT:.1f} mm (body {OUT_W:.1f} wide)")
+if COVE_WALL > 0:
+    print(f"front cove: {2 * (C + COVE_WALL):.1f} wide at the mouth, full width {COVE_DEPTH:.1f} back; "
+          f"front stop left in front of the ears: {FRONT_STOP - cove_y(EAR_X):.2f} at their outer end, "
+          f"{FRONT_STOP - cove_y(C):.2f} at their inner end")
 print(f"connector room {CONN_W} x {CONN_H}, ear slot Y {EAR_Y0}..{EAR_Y1}; cavity {2 * F1:.1f} wide at the back "
       f"of the body, wire exit {2 * F2:.1f} wide ({2 * (F2 + SNOUT_WALL):.1f} outside)")
 print(f"screws x=+-{SCREW_X:.2f}, y={SCREW_Y[0]:.1f} / {SCREW_Y[1]:.1f}; counterbore {Z_TOP - HEAD_FLOOR:.1f} deep, "
@@ -351,3 +382,72 @@ for name, shp in tops.items():
     tp.translate(App.Vector(0, 0, Z_TOP))
     Mesh.Mesh(tp.tessellate(0.02)).write(os.path.join(OUT_DIR, f"{name}.stl"))
     print(f"{name}.stl", tp.BoundBox)
+
+
+# ------------- section sheet (sections.png) -------------
+def section_sheet(path, panels, xlim):
+    """Sections through the model: panels = [dict(title, axis 'z'|'y', val, objs=[(shape, colour, alpha)], ylim[, xlim, h])]."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.path import Path
+        from matplotlib.patches import PathPatch
+    except ImportError:
+        print("matplotlib missing: sections.png not updated")
+        return
+    big = 1000
+
+    def cut(shape, axis, val):
+        if axis == "z":
+            pts, ax = [(-big, -big, val), (big, -big, val), (big, big, val), (-big, big, val)], (0, 1)
+        else:
+            pts, ax = [(-big, val, -big), (big, val, -big), (big, val, big), (-big, val, big)], (0, 2)
+        v = [App.Vector(*q) for q in pts]
+        return shape.common(Part.Face(Part.makePolygon(v + [v[0]]))), ax
+
+    n = len(panels)
+    hs = [p.get("h", 1.0) for p in panels]
+    fig, axs = plt.subplots(n, 1, figsize=(10, sum(hs) * 3.3), gridspec_kw={"height_ratios": hs})
+    for a, p in zip(axs, panels):
+        for shape, colour, alpha in p["objs"]:
+            sec, ax = cut(shape, p["axis"], p["val"])
+            for f in sec.Faces:
+                verts, codes = [], []
+                for w in [f.OuterWire] + [w for w in f.Wires if not w.isSame(f.OuterWire)]:
+                    xy = [(q[ax[0]], q[ax[1]]) for q in w.discretize(Deflection=0.02)]
+                    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(xy, xy[1:] + xy[:1]))
+                    if (area > 0) != w.isSame(f.OuterWire):
+                        xy = xy[::-1]
+                    verts += xy + [xy[0]]
+                    codes += [Path.MOVETO] + [Path.LINETO] * (len(xy) - 1) + [Path.CLOSEPOLY]
+                a.add_patch(PathPatch(Path(verts, codes), facecolor=colour, edgecolor="#333", lw=0.4, alpha=alpha))
+        a.set_aspect("equal")
+        a.set_xlim(*p.get("xlim", xlim))
+        a.set_ylim(*p["ylim"])
+        a.grid(alpha=0.3)
+        a.set_title(p["title"], fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=100)
+    plt.close(fig)
+    print("sections.png written")
+
+
+G, L, CON, VMC = "#808080", "#a6a6a6", "#9ecae1", "#e57373"
+tl, vl = tops.get("top_vm_large", tops["top"]), dict(refs).get("Voltmeter_large_reference")
+section_sheet(os.path.join(OUT_DIR, "sections.png"), [
+    dict(title="bottom half, section Z=-3 (connector, ear slot, front cove, funnel, snout) + connector (blue)",
+         axis="z", val=-3, objs=[(b, G, 1), (k, CON, 0.8)], ylim=(-2, Y2 + 2)),
+    dict(title="front corner close-up, section Z=-3: cove, front stop in front of the ear, front screw",
+         axis="z", val=-3, objs=[(b, G, 1), (k, CON, 0.8)], xlim=(45, 75), ylim=(-2, 22), h=0.8),
+    dict(title="top_vm_large: labels, voltmeter window + voltmeter (red), drawn mouth down",
+         axis="z", val=Z_TOP - LABEL_DEPTH / 2, objs=[(tl, L, 1)] + ([(vl, VMC, 0.8)] if vl else []), ylim=(-2, Y2 + 2)),
+    dict(title="bottom half: engraved labels (seen from above, through the part)", axis="z",
+         val=Z_BOT + LABEL_DEPTH / 2, objs=[(b, G, 1)], ylim=(-2, Y2 + 2)),
+    dict(title="section Y=9 (XZ) through the ear slot", axis="y", val=9, h=0.45,
+         objs=[(tops["top"], L, 1), (b, G, 1), (k, CON, 0.8)], ylim=(-10, 10)),
+    dict(title=f"section Y={SCREW_Y[0]:.1f} (XZ) through the connector and the front screws", axis="y",
+         val=SCREW_Y[0], h=0.45, objs=[(tops["top"], L, 1), (b, G, 1), (k, CON, 0.8)], ylim=(-10, 10)),
+    dict(title="section Y=56 (XZ) through the snout and the large voltmeter", axis="y", val=56, h=0.55,
+         objs=[(tl, L, 1), (b, G, 1)] + ([(vl, VMC, 0.8)] if vl else []), ylim=(-10, 15)),
+], (-76, 76))

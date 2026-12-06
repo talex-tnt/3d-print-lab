@@ -11,6 +11,7 @@ How the housing works:
 - **The connector ears sit in a slot** 6.7 mm wide that runs across the whole housing and is open on the sides, as in the TDLinux housing. When you unplug, the 5.6 mm **front stops** in front of the ears take the pull. When you plug in, the walls behind the ears take the push.
 - **Connector room:** 119 × 11.4 mm, 20 mm deep from the mouth. Behind it the cavity is 12 mm high, which leaves room for the solder cups and the wires.
 - **Funnel and snout.** From 32 mm behind the mouth, the wire cavity narrows at 36° per side, the same angle as the male housing: from 119 mm down to 98.7 mm at the back of the body, then through a 20 mm snout to a 69.6 mm exit. The exit edges are rounded.
+- **Front cove.** The two front corners are cut away with a concave curve, so at the mouth the housing is only 121.4 mm wide (1.2 mm of wall beside the connector) and reaches its full 136.2 mm width 3 mm further back. It takes less room right where the housing meets the game board, next to other edge fingers. In front of the ears there is still at least 2.7 mm of front stop (5.6 mm at their inner end).
 - **Grip.** Pull with your fingers on the front of the rear wings, and push with your thumbs on their flat back and on the back of the body. Grooves on the top and bottom faces help a pinch grip.
 - **Strain relief.** Three zip-tie bridges in each half.
 - **Engraved labels.** The top reads **PARTS SIDE / COMPONENT SIDE - TOP** and the bottom **SOLDER SIDE / BOTTOM**. Next to the pin 1 end, the top lists `1-2 GND`, `3-4 +5V` and `6 +12V`, and the bottom lists `A-B GND`, `C-D +5V` and `F +12V`. The labels read upright when the wires point toward you and the mouth points away. Seen that way, pin 1 is on the **left** of the parts side. That is the mirror of the male housing (and of a game board held parts side up with the fingers away, where pin 1 is on the right), because the two ends face opposite ways.
@@ -32,7 +33,7 @@ How the housing works:
 
 Print **one** of the three top halves.
 
-Outside size: 146.2 × 66.0 × 16.2 mm (136.2 mm wide in front of the wings, 74.4 mm at the end of the snout). It fits the A1 mini bed.
+Outside size: 146.2 × 66.0 × 16.2 mm (121.4 mm wide at the mouth, 136.2 mm in front of the wings, 74.4 mm at the end of the snout). It fits the A1 mini bed.
 
 ## Voltmeter
 
@@ -74,7 +75,7 @@ The connector dimensions come from the TDLinux housing. If your connector is dif
 | `FRONT_STOP` | 5.6 | from the mouth to the front face of the ears |
 | `EAR_SLOT` | 6.7 | ear thickness along the mating axis, plus clearance |
 
-`STRAIGHT`, `TAIL`, `FUNNEL_DEG` and `SNOUT_L` shape the wire cavity, `WING`, `WING_L` and `GROOVES` the grip, and `SIDE_LABELS`, `POWER_LABELS`, `LABEL_DEPTH` and `LABEL_FONT` the engraved text (Ubuntu Bold, which ships with FreeCAD).
+`COVE_WALL`, `COVE_DEPTH` and `COVE_R` shape the front cove (`COVE_WALL = 0` removes it), `STRAIGHT`, `TAIL`, `FUNNEL_DEG` and `SNOUT_L` the wire cavity, `WING`, `WING_L` and `GROOVES` the grip, and `SIDE_LABELS`, `POWER_LABELS`, `LABEL_DEPTH` and `LABEL_FONT` the engraved text (Ubuntu Bold, which ships with FreeCAD).
 
 Then run:
 
@@ -82,4 +83,4 @@ Then run:
 "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" jamma_female_housing.py
 ```
 
-This regenerates the `.FCStd` and all STLs. It also prints the main sizes and an interference check (halves, connector envelope, screws, voltmeters).
+This regenerates the `.FCStd`, all STLs and `sections.png`. It also prints the main sizes and an interference check (halves, connector envelope, screws, voltmeters).
