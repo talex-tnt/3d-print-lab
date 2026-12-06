@@ -4,3 +4,6 @@ KiKad/**/*.bak
 KiKad/**/*.lck
 KiKad/**/.history
 __pycache__/
+
+# Painkiller Device Cover: reference photos stay local
+FreeCad/Painkiller Device Cover/**/*.JPG
