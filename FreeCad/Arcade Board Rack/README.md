@@ -46,7 +46,7 @@ Screwed flat on the face of a batten, the face towards the boards. Each dock is 
 One at each end of a board. The two tongues drop into two docks; below it a vertical channel grips the end edge of the board, from the top of the strip (219 mm above the cabinet floor) down to 44 mm above the floor. The board stands on the floor: held at both ends over 175 mm of height, its foot cannot move. Each board has its own pair of holders, so a new board only needs a new pair.
 
 - **Channel:** seat = board thickness + 3 (1 mm play + 1 mm self-adhesive felt on each wall), 6 mm walls reaching 30 mm over the board, 5 mm plate the board end rests against, 3 mm chamfer on top of the walls so the board drops in easily.
-- **Distance from the strip:** the battens are 14 saddle pockets apart (337.4 mm), so 300.9 mm separate the two strip faces. The System 12 (265 mm) gets 17 mm at each end (1 mm of it is play); the CPS1 is 18 mm shorter, so its tail holder reaches 35 mm.
+- **Distance from the strip:** the battens are 14 saddle pockets apart (337.4 mm), so 300.9 mm separate the two strip faces. The System 12 (265 mm) gets 17 mm at each end (1 mm of it is play); the CPS1 is 18 mm shorter and is centred too: 26 mm at each end. So every board kind has one holder, the same at both ends (the back one is turned 180°). The JAMMA edge is at a different place on every PCB anyway, so lining up the board heads would gain nothing.
 - **Two tongues,** in two docks, so the holder cannot twist: on the CPS1 holders 50 mm apart (the dock in between stays free), on the System 12 holder in two neighbouring docks, 25 mm apart (`TONGUES` in `HOLDERS`). Same profile as the docks (`tongue_profile()` from `dock_strip.py`). Their underside slopes up at 45° from the plate, so the holder prints standing up without supports; each rests on the socket floor along its front edge.
 - **Height:** 175 mm (`MAX_H`), the most that prints comfortably on the A1 mini. The ledge top is ~145 mm above the floor (`LEDGE_H`), so the holder cannot reach the floor; it does not need to.
 - **CPS1 feet:** the plexi case is 68.5 mm across the plates, 77.5 with the feet. The CPS1 holder is 83.5 wide, so CPS1 boards side by side do not touch. The feet are less than 1 cm from the corners, and the holder spans 44–219 mm above the floor, so it never reaches them: no notch needed.
@@ -54,8 +54,7 @@ One at each end of a board. The two tongues drop into two docks; below it a vert
 | Holder | Qty | Seat | Size (W × D × H) |
 |---|---|---|---|
 | `holder_s12.stl` (System 12 case 265 × 220 × 49) | 6 | 52 | 64 × 52 × 175 |
-| `holder_cps1_head.stl` (CPS1 plexi 320 × 247 × 68.5) | 3 | 71.5 | 83.5 × 52 × 175 |
-| `holder_cps1_tail.stl` | 3 | 71.5 | 83.5 × 70 × 175 |
+| `holder_cps1.stl` (CPS1 plexi 320 × 247 × 68.5) | 6 | 71.5 | 83.5 × 61 × 175 |
 
 ![Board holders](imgs/holder_sections.png)
 
@@ -87,7 +86,7 @@ Hardware: 1 countersunk chipboard screw 4 × 16 mm per dock (44 for 6 strips of 
 
 `assembly.py` loads the three part scripts and places every part in the cabinet: floor, side ledges, 2 battens, 2 rows of 4 saddle modules, 8 dock strips, 6 boards (as boxes) and 12 holders, each kind in its own group. It checks that no two parts overlap and writes `rack_assembly.FCStd`. The part scripts write only their STLs, so there is one FreeCAD model, not one per part.
 
-Axes: X across the cabinet (+X = left as seen from the door), Y towards the front wall, Z up; origin on the floor, centred, on the line of the board heads. Board centres, from the right: −212.5, −112.5, −12.5 (CPS1), +75, +150, +225 (System 12) mm. Cabinet measured inside: 665 mm wall to wall (`INNER_W`, the outer faces of the ledges) and 565 mm deep (`FLOOR_D`). Between the ledges there are 631 mm; the 6 boards take 511. Battens: 657 mm long. Head line of the boards 146 mm from the front wall.
+Axes: X across the cabinet (+X = left as seen from the door), Y towards the front wall, Z up; origin on the floor, centred, on the line of the System 12 heads (the CPS1 boards, centred between the battens, start 9 mm further back). Board centres, from the right: −212.5, −112.5, −12.5 (CPS1), +75, +150, +225 (System 12) mm. Cabinet measured inside: 665 mm wall to wall (`INNER_W`, the outer faces of the ledges) and 565 mm deep (`FLOOR_D`). Between the ledges there are 631 mm; the 6 boards take 511. Battens: 657 mm long. Head line of the System 12 boards 146 mm from the front wall.
 
 Run with `freecadcmd scripts/assembly.py`. Colours are not saved when the file is built headless.
 
@@ -106,8 +105,7 @@ Folders: `stl/` parts to print, `stl/test/` fit-test pieces, `imgs/` section dra
 - [ ] `stl/dock_strip_6.stl` × 6 – 3 per batten
 - [ ] `stl/dock_strip_4.stl` × 2 – 1 per batten
 - [ ] `stl/holder_s12.stl` × 6 – 2 per System 12 board
-- [ ] `stl/holder_cps1_head.stl` × 3 – 1 per CPS1 board
-- [ ] `stl/holder_cps1_tail.stl` × 3 – 1 per CPS1 board
+- [ ] `stl/holder_cps1.stl` × 6 – 2 per CPS1 board
 
 Total: 28 parts (plus the test pieces). Print one holder first and slide it into a strip: the real tongues are 66 mm long, the test ones 21 mm.
 

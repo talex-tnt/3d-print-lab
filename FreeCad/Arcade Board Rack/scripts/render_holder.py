@@ -38,7 +38,7 @@ fig, axs = plt.subplots(1, 3, figsize=(13, 6.8), gridspec_kw={"width_ratios": [1
 
 # 1) side view (section through the channel centre): batten, strip, holder, board end, floor
 a = axs[0]
-h, seat, ow, ye, q = PARTS["cps1_tail"]
+h, seat, ow, ye, q = PARTS["cps1"]
 a.add_patch(Rectangle((-30, z_floor - 6), 120, 6, **WOOD))
 a.add_patch(Rectangle((-19.5, z_batten), 19.5, 70, **CHIP))
 fill_section(a, strip6, V(1, 0, 0), strip(6)[1][2], ("y", "z"), **PLA)
@@ -50,11 +50,11 @@ a.text(-25, z_floor - 4, "floor", fontsize=8.5)
 a.annotate("", (-25, z_floor), (-25, z_batten - SADDLE_FLOOR), arrowprops=dict(arrowstyle="<->", lw=0.7))
 a.text(-27, (z_floor + z_batten) / 2, "ledge\n%.0f" % LEDGE_H, ha="right", va="center", fontsize=8.5)
 a.set_xlim(-45, 80); a.set_ylim(z_floor - 8, Z_TOP + 30)
-a.set_title("Side view, CPS1 tail holder\n(section through one of its two tongues)", fontsize=10)
+a.set_title("Side view, CPS1 holder\n(section through one of its two tongues)", fontsize=10)
 a.set_aspect("equal"); a.axis("off")
 
 # 2) and 3) seen from above: the three holders, with the strip and the board end
-for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1_head", "cps1_tail"])):
+for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1"])):
     for k, name in enumerate(names):
         h, seat, ow, ye, q = PARTS[name]
         dx = k * (ow + 25)
@@ -67,10 +67,10 @@ for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1_head", "cps1_tail"])):
         st = strip6.copy(); st.translate(V(dx + (PITCH / 2 if abs(tg[0]) == PITCH else 0), 0, 0))   # docks under both tongues
         fill_section(a, st, V(0, 0, 1), STRIP_H - 10, ("x", "y"), **dict(PLA, alpha=0.5 if k else 1))
     a.add_patch(Rectangle((-80, -19.5), 220, 19.5, **CHIP))
-    a.set_xlim(-60, 60 if len(names) == 1 else 150); a.set_ylim(-22, 110)
+    a.set_xlim(-60, 60); a.set_ylim(-22, 110)
     a.set_aspect("equal"); a.axis("off")
 axs[1].set_title("From above: System 12 holder\n(tongues in two neighbouring docks)", fontsize=10)
-axs[2].set_title("From above: CPS1 head and tail holders\n(tongues 50 mm apart, one dock free between)", fontsize=10)
+axs[2].set_title("From above: CPS1 holder\n(tongues 50 mm apart, one dock free between)", fontsize=10)
 
 plt.tight_layout()
 plt.savefig(os.path.join(HERE, "..", "imgs", "holder_sections.png"), dpi=110)

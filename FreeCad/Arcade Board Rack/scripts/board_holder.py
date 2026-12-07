@@ -54,13 +54,13 @@ G_HEAD = (SPAN - S12_LEN) / 2 - END_PLAY                 # strip face -> board e
 # Holders to export: name, board thickness, GAP = distance from the strip face to the board end,
 # TONGUES = X offsets of the tongues from the channel centre (two tongues, in two docks, so the holder
 # cannot twist; as far apart as the holder width allows), quantity.
-# All boards line up at the head; the shorter CPS1 gets a longer GAP at the tail.
+# Every board is centred between the strips, so each kind needs one holder, the same at both ends
+# (turned 180 deg at the back). The JAMMA edge is at a different place on every PCB anyway.
 TWO_ADJ = (-PITCH / 2, PITCH / 2)     # two neighbouring docks: board centre half way between two docks
 TWO_WIDE = (-PITCH, PITCH)            # one dock left free in between: board centre on a dock
 HOLDERS = [
     ("s12",        49.0, G_HEAD, TWO_ADJ, 6),                                   # Tekken 3, System 12 case 265 x 220 x 49
-    ("cps1_head",  68.5, G_HEAD, TWO_WIDE, 3),                                  # Street Fighter II, CPS1 plexi case, 68.5 between the plates
-    ("cps1_tail",  68.5, SPAN - CPS1_LEN - 2 * END_PLAY - G_HEAD, TWO_WIDE, 3), # CPS1 is 18 mm shorter than the System 12
+    ("cps1",       68.5, (SPAN - CPS1_LEN) / 2 - END_PLAY, TWO_WIDE, 6),        # Street Fighter II, CPS1 plexi case, 68.5 between the plates
 # CPS1 feet: 77.5 mm across the plates with the feet, less than 1 cm from the corners: below and above
 # the part the holder grips (44..219 mm above the floor), so no notch is needed.
 ]

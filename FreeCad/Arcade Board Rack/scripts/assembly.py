@@ -7,7 +7,7 @@
 #
 # Cabinet coordinates: X = across (seen from the rear door, +X = left), Y = front to back
 # (+Y = towards the front wall with the switcher), Z = up. Origin: floor, middle of the width, on the
-# head line (the front end of every board).
+# head line (the front end of the System 12 boards; shorter boards are centred between the battens).
 
 import os
 import FreeCAD as App
@@ -42,7 +42,7 @@ HOLDER_GAP = 3.0      # minimum space between two holders
 BOARDS = [("SF2 1", "cps1"), ("SF2 2", "cps1"), ("CPS1 3", "cps1"),
           ("Tekken 3 1", "s12"), ("Tekken 3 2", "s12"), ("S12 3", "s12")]
 KIND = {  # thickness, length on the floor, height, holder used at the head and at the tail
-    "cps1": (68.5, 247.0, 320.0, "cps1_head", "cps1_tail"),
+    "cps1": (68.5, 247.0, 320.0, "cps1", "cps1"),
     "s12":  (49.0, 265.0, 220.0, "s12", "s12"),
 }
 # ------------------------------------------------------------------------
@@ -53,10 +53,10 @@ z_batten = LEDGE_H + SAD["FLOOR_T"]              # batten bottom
 z_strip = z_batten + STRIP_UP                    # strip bottom (holder / strip local Z = 0)
 gap = {n: HOLD["PARTS"][n][3] - T for n in HOLD["PARTS"]}   # strip face -> board end, per holder
 
-# battens: the front one ends GAP (of the head holders) + T from the head line; the back one is
+# battens: the front one ends GAP (of the System 12 holders) + T from the head line; the back one is
 # BATTEN_STEPS saddle pockets behind it
 STEP, RIB_W, SLOT_W = SAD["STEP"], SAD["RIB_W"], SAD["SLOT_W"]
-y_face_front = gap["cps1_head"] + T              # batten face towards the boards (front batten)
+y_face_front = gap["s12"] + T              # batten face towards the boards (front batten)
 yc_front = y_face_front + BATTEN_T / 2
 yc_back = yc_front - HOLD["BATTEN_STEPS"] * STEP
 y_face_back = yc_back + BATTEN_T / 2
@@ -161,7 +161,8 @@ best = min((p for p in (pack(x) for x in cands) if p),
 print("boards (right to left):")
 for (name, kind), x in zip(BOARDS, best):
     t, ln, h, head, tail = KIND[kind]
-    add("Boards", name.replace(" ", "_"), Part.makeBox(t, ln, h, V(x - t / 2, -ln, 0)))
+    off = gap[head] - gap["s12"]                 # shorter boards are centred: their head is further back
+    add("Boards", name.replace(" ", "_"), Part.makeBox(t, ln, h, V(x - t / 2, -ln - off, 0)))
     for which, hname, (y0, y1, d) in (("head", head, BATTENS["front"]), ("tail", tail, BATTENS["back"])):
         face = y0 if d < 0 else y1
         add("Holders", "Holder_%s_%s" % (name.replace(" ", "_"), which),
