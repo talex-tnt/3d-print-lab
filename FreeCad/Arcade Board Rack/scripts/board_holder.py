@@ -42,7 +42,7 @@ CHAMF     = 3.0       # chamfer on the top inside edges of the walls (the board 
 # steps apart (STEP of batten_saddle.py, 24.1 mm). The holders' GAP takes up the rest.
 BATTEN_STEPS = 14     # pockets between the front and the back batten
 END_PLAY  = 1.0       # play at each end of the board, between the board and the stop
-S12_LEN   = 265.0     # System 12 case, length on the floor
+S12_LEN   = 266.4     # System 12 case, length on the floor (printables/namco_system_12_case_4p_re.3mf: 266.4 x 224.5 x 49)
 CPS1_LEN  = 247.0     # CPS1 plexi case, length on the floor
 
 _sad = {"__file__": os.path.join(HERE, "batten_saddle.py")}
@@ -59,24 +59,48 @@ G_HEAD = (SPAN - S12_LEN) / 2 - END_PLAY                 # strip face -> board e
 TWO_ADJ = (-PITCH / 2, PITCH / 2)     # two neighbouring docks: board centre half way between two docks
 TWO_WIDE = (-PITCH, PITCH)            # one dock left free in between: board centre on a dock
 HOLDERS = [
-    ("s12",        49.0, G_HEAD, TWO_ADJ, 6),                                   # Tekken 3, System 12 case 265 x 220 x 49
+    ("s12",        49.0, G_HEAD, TWO_ADJ, 3),                                   # Tekken 3, System 12 case 266.4 x 224.5 x 49: plain end
+    ("s12_io",     49.0, G_HEAD, TWO_ADJ, 3),                                   # System 12, end with the VGA / RCA / USB opening
     ("cps1",       68.5, (SPAN - CPS1_LEN) / 2 - END_PLAY, TWO_WIDE, 6),        # Street Fighter II, CPS1 plexi case, 68.5 between the plates
 # CPS1 feet: 77.5 mm across the plates with the feet, less than 1 cm from the corners: below and above
 # the part the holder grips (44..219 mm above the floor), so no notch is needed.
 ]
+
+# System 12 case: one end has an opening in the top half with 2 VGA, 4 RCA, USB and a knob, sticking
+# out 6-7 mm. The s12_io holder has a slot in its stop plate there, open up to the top: the board still
+# drops in from above with the holder in its docks, the connectors sliding down the slot, and they end
+# up in the gap between the stop and the web. Opening measured on the case model, 1 mm inside the end face,
+# with the board standing JAMMA side up: (height above the floor from, to, depth from the case top face
+# from, to). Seen from the holder, the case top face (hex vents, power window) is on the +X side.
+CASE_T    = 49.0
+IO_BANDS  = [(34.9, 109.7, 18.7, 36.0),   # 2 VGA
+             (109.7, 141.2, 4.0, 36.0),   # 4 RCA
+             (141.2, 180.0, 22.0, 36.0)]  # USB, knob
+IO_OUT    = 7.0       # how far the connectors stick out of the case end
+IO_MARGIN = 2.5       # window margin around the opening (board play, felt, print)
+CUTS = {"s12_io": IO_BANDS}
 
 OUT_DIR = os.path.join(HERE, "..", "stl")
 # ------------------------------------------------------------------------
 
 Z_BOT = max(-(LEDGE_H + SADDLE_FLOOR + STRIP_UP - FLOOR_GAP), STRIP_H - MAX_H)   # holder bottom, strip coords
 Z_TOP = STRIP_H
+Z_FLOOR = -(LEDGE_H + SADDLE_FLOOR + STRIP_UP)                                    # cabinet floor, strip coords
+
+
+def io_box(band, margin, y0, y1, to_top=False):
+    """Box over one opening band, X across the holder, Z in strip coords, Y from y0 to y1.
+    to_top: up to above the holder (the path of the connectors while the board drops in)."""
+    h0, h1, t0, t1 = band
+    return box(CASE_T / 2 - t1 - margin, CASE_T / 2 - t0 + margin, y0, y1,
+               Z_FLOOR + h0 - margin, Z_TOP + 1 if to_top else Z_FLOOR + h1 + margin)
 
 
 def box(x0, x1, y0, y1, z0, z1):
     return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
 
 
-def holder(thick, gap, toffs):
+def holder(thick, gap, toffs, cuts=None):
     seat = thick + 2 * FELT + PLAY
     ow = seat + 2 * WALL
     ye = T + gap                                           # board end face
@@ -96,6 +120,8 @@ def holder(thick, gap, toffs):
                                             V(xw, BACK_T - 1, FLOOR_T + (T - BACK_T) + 1),
                                             V(xw, T + 0.01, FLOOR_T - 0.01)])).extrude(V(2 * DT_BASE, 0, 0))
         h = h.fuse(tg.cut(wedge))
+    for band in cuts or []:                                                      # window in the stop plate
+        h = h.cut(io_box(band, IO_MARGIN, ye - STOP_T - 0.1, ye + 0.1, to_top=True))   # slot open on top
     h = h.removeSplitter()
     # chamfer the top inside edges of the side walls
     edges = [e for e in h.Edges if abs(e.BoundBox.ZMin - Z_TOP) < 1e-6 and abs(e.BoundBox.ZMax - Z_TOP) < 1e-6
@@ -106,7 +132,7 @@ def holder(thick, gap, toffs):
     return h, seat, ow, ye
 
 
-PARTS = {name: holder(t, g, o) + (q,) for name, t, g, o, q in HOLDERS}
+PARTS = {name: holder(t, g, o, CUTS.get(name)) + (q,) for name, t, g, o, q in HOLDERS}
 
 # ---------------- checks ----------------
 print("holder height %.1f mm: from %.0f mm above the cabinet floor up to the top of the strip (%.0f above the floor)"
@@ -121,6 +147,19 @@ for name, (h, seat, ow, ye, q) in PARTS.items():
         print("  WARNING: taller than 178 mm, does not fit the A1 mini (lower LEDGE_H or split the holder)")
     print("  board end %.1f mm from the strip face, volume %.1f cm3, solid valid: %s"
           % (ye - T, h.Volume / 1000, h.isValid()))
+
+# connectors: the opening pushed IO_OUT out of the case end, with the board against this stop
+# (worst case) and anywhere in its play across the seat, in place and all the way up while the board
+# drops in: must not touch the holder
+for name, bands in CUTS.items():
+    h, seat, ow, ye, q = PARTS[name]
+    for dx in (-(seat - CASE_T) / 2, 0, (seat - CASE_T) / 2):
+        for band in bands:
+            c = io_box(band, 0, ye - IO_OUT, ye, to_top=True); c.translate(V(dx, 0, 0))
+            c = c.common(box(-99, 99, -99, 99, Z_BOT, Z_TOP))
+            assert c.Volume < 1e-6 or h.common(c).Volume < 1e-6, "connectors hit the holder"
+    print("%s: connectors (%.0f mm out of the case) clear the holder, in place and while the board drops in"
+          % (name, IO_OUT))
 
 for name, (h, seat, ow, ye, q) in PARTS.items():
     placed = h.copy()

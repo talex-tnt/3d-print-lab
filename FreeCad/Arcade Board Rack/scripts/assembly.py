@@ -43,7 +43,7 @@ BOARDS = [("SF2 1", "cps1"), ("SF2 2", "cps1"), ("CPS1 3", "cps1"),
           ("Tekken 3 1", "s12"), ("Tekken 3 2", "s12"), ("S12 3", "s12")]
 KIND = {  # thickness, length on the floor, height, holder used at the head and at the tail
     "cps1": (68.5, 247.0, 320.0, "cps1", "cps1"),
-    "s12":  (49.0, 265.0, 220.0, "s12", "s12"),
+    "s12":  (49.0, 266.4, 224.5, "s12", "s12_io"),   # connector end (VGA, RCA, USB) at the back
 }
 # ------------------------------------------------------------------------
 

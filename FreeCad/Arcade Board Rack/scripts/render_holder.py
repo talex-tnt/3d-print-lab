@@ -34,7 +34,7 @@ BOARD = dict(fc="#cfe6ee", ec="#7fa9b8", lw=0.8, alpha=0.8)
 
 z_floor = Z_BOT - FLOOR_GAP
 z_batten = -STRIP_UP
-fig, axs = plt.subplots(1, 3, figsize=(13, 6.8), gridspec_kw={"width_ratios": [1.15, 1, 1]})
+fig, axs = plt.subplots(1, 4, figsize=(17, 6.8), gridspec_kw={"width_ratios": [1.15, 1, 1, 0.9]})
 
 # 1) side view (section through the channel centre): batten, strip, holder, board end, floor
 a = axs[0]
@@ -71,6 +71,21 @@ for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1"])):
     a.set_aspect("equal"); a.axis("off")
 axs[1].set_title("From above: System 12 holder\n(tongues in two neighbouring docks)", fontsize=10)
 axs[2].set_title("From above: CPS1 holder\n(tongues 50 mm apart, one dock free between)", fontsize=10)
+
+# 4) s12_io seen from the board: section through the stop plate, with the case opening (dashed)
+a = axs[3]
+h, seat, ow, ye, q = PARTS["s12_io"]
+fill_section(a, h, V(0, 1, 0), ye - STOP_T / 2, ("x", "z"), **HOLD)
+for h0, h1, t0, t1 in IO_BANDS:
+    a.add_patch(Rectangle((CASE_T / 2 - t1, Z_FLOOR + h0), t1 - t0, h1 - h0, fc="none", ec="#1f5f7a", lw=1, ls="--"))
+a.add_patch(Rectangle((-CASE_T / 2, Z_FLOOR), CASE_T, 224.5, fc="none", ec="#7fa9b8", lw=0.8))
+for z in (Z_BOT, Z_TOP):
+    a.text(ow / 2 + 3, z, "%.0f" % (z - Z_FLOOR), va="center", fontsize=8)
+a.text(CASE_T / 2 - 2, Z_FLOOR + 214, "case\ntop face", ha="right", va="top", fontsize=8)
+a.text(0, Z_FLOOR + 3, "floor", ha="center", va="bottom", fontsize=8)
+a.set_xlim(-45, 50); a.set_ylim(Z_FLOOR - 5, Z_TOP + 12)
+a.set_title("System 12 connector end (s12_io), from the board:\nslot for VGA, RCA, USB, open on top", fontsize=10)
+a.set_aspect("equal"); a.axis("off")
 
 plt.tight_layout()
 plt.savefig(os.path.join(HERE, "..", "imgs", "holder_sections.png"), dpi=110)
