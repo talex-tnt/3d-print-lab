@@ -50,6 +50,8 @@ CHAMF     = 1.2       # chamfer on the pocket mouths (easier to drop the batten 
 SCREW_D   = 3.8       # 2 vertical holes for 3.5 x 25 mm wood screws into the top edge of the ledge,
 SCREW_HEAD = 7.5      # countersunk flush in the floor of pockets SCREW_POCKETS (the batten rests on them)
 SCREW_POCKETS = (0, 2)
+WALL_SCREW_POCKETS = (0, 2)  # horizontal countersunk holes through the BACK_W wall into the cabinet wall,
+WALL_SCREW_Z = None          # head flush in the back of these pockets; Z of the hole, None = middle of the pocket
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd(), "..", "stl")
 # ------------------------------------------------------------------------
@@ -96,6 +98,14 @@ def saddle(end):
         b = b.cut(Part.makeCylinder(SCREW_D / 2, FLOOR_T + 2, V(xs, y, -1)))
         b = b.cut(Part.makeCone(SCREW_D / 2, SCREW_HEAD / 2, (SCREW_HEAD - SCREW_D) / 2,
                                 V(xs, y, FLOOR_T - (SCREW_HEAD - SCREW_D) / 2 + 0.01)))
+    # horizontal countersunk holes through the back wall, into the cabinet wall (the batten end rests on them)
+    zw = FLOOR_T + POCKET_H / 2 if WALL_SCREW_Z is None else WALL_SCREW_Z
+    xw = X0 + BACK_W                                  # inner face of the back wall
+    sink = (SCREW_HEAD - SCREW_D) / 2
+    for i in WALL_SCREW_POCKETS:
+        y = (pockets[i][0] + pockets[i][1]) / 2
+        b = b.cut(Part.makeCylinder(SCREW_D / 2, BACK_W + 2, V(X0 - 1, y, zw), V(1, 0, 0)))
+        b = b.cut(Part.makeCone(SCREW_D / 2, SCREW_HEAD / 2, sink, V(xw - sink + 0.01, y, zw), V(1, 0, 0)))
     return b.removeSplitter(), pockets, L
 
 

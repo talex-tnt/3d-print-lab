@@ -24,7 +24,7 @@ A row of modules along the top edge of each plywood ledge holds the ends of the 
 - **End module:** it closes the open end of the row. On the right ledge it is the front module; on the left ledge, where the modules are turned round, it is the back one.
 - **Battens:** the front batten in pocket 1 of the front module (centre 110 mm from the front wall), the back one in pocket 3 of the back module, 14 pockets further (448 mm). The holders are sized for that distance (`BATTEN_STEPS` in `board_holder.py`).
 - **Pockets** are 66 mm deep, 4 mm less than the batten, open on top and towards the middle of the cabinet, with chamfered mouths. A 3 mm wall at the wall side stops the batten, so both ends of a batten sit the same way.
-- **On the ledge:** the module sits on the 17 mm plywood edge and is fixed with 2 vertical 3.5 × 25 mm countersunk wood screws into the edge, in the floor of pockets 1 and 3 (flush: the batten rests on them). No skirt (`SKIRT_H = 0`); set `SKIRT_H` > 0 to get a skirt down the inner face instead.
+- **On the ledge:** the module sits on the 17 mm plywood edge and is fixed with 2 vertical 3.5 × 25 mm countersunk wood screws into the edge, in the floor of pockets 1 and 3 (flush: the batten rests on them). No skirt (`SKIRT_H = 0`); set `SKIRT_H` > 0 to get a skirt down the inner face instead. It can also be screwed to the cabinet side wall: 2 horizontal countersunk holes through the 3 mm wall at the back of pockets 1 and 3, halfway up (Z 37 mm, `WALL_SCREW_POCKETS`, `WALL_SCREW_Z`). The heads sit flush, so the batten end still rests on the wall. Use 3.5 × 16 mm screws there, not 25 mm: 13 mm go into the wall, so they do not come out the other side of an 18 mm panel.
 - **Size:** 17.3 × 96.4 × 70 mm (end module 100.4 long), about 41 cm³.
 
 ![Sections](imgs/sections.png)
@@ -82,7 +82,7 @@ One at each end of a board. The two tongues drop into two docks; below it a vert
 
 Felt: self-adhesive, 1 mm, on the inner walls of the holders.
 
-Hardware: 1 countersunk chipboard screw 4 × 16 mm per dock (44 for 6 strips of 6 and 2 of 4); 8 × countersunk wood screws 3.5 × 25 mm for the outer saddle modules (2 each; 8 more to screw the central ones too).
+Hardware: 1 countersunk chipboard screw 4 × 16 mm per dock (44 for 6 strips of 6 and 2 of 4); 8 × countersunk wood screws 3.5 × 25 mm for the outer saddle modules (2 each; 8 more to screw the central ones too). Optional: countersunk wood screws 3.5 × 16 mm into the cabinet side walls, 2 per saddle module.
 
 ## Assembly
 
