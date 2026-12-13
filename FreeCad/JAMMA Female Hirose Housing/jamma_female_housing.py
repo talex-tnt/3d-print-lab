@@ -35,6 +35,12 @@ FRONT_STOP = 5.6    # front stops: from the mouth to the front face of the ears
 EAR_SLOT   = 6.7    # slot for the ears (along Y); it runs across the whole housing
 WIRE_H     = 12.0   # cavity height behind the connector (solder cups, wires)
 STRAIGHT   = 32.0   # the cavity keeps the connector width up to here, then the funnel starts
+# shim for a connector lower than CONN_H (an already printed housing): a flat plate under the
+# connector body, with wings that go under the ears in the ear slot, so it can't slide.
+# Print two, one in each half (keeps the connector centred), or one of double thickness.
+SHIM_T     = 0.6    # thickness of one shim (two shims fill 2 x SHIM_T of the CONN_H room)
+SHIM_CLR   = 0.2    # clearance to the walls of the pocket and of the ear slot
+SHIM_EAR_X = 66.0   # half width over the shim wings (the ears are 133 mm: +-66.5)
 
 # --- body ---
 PLATE      = 2.4    # top and bottom plates over the connector (WIRE_H takes 0.3 off them behind it)
@@ -328,6 +334,14 @@ def connector():
     return body.fuse(ears)
 
 
+def shim():
+    # in place on the floor of the bottom half (the top half's one is the mirror image)
+    z0 = -CONN_H / 2
+    w = box(-C + SHIM_CLR, 0, z0, CONN_W - 2 * SHIM_CLR, CONN_L - SHIM_CLR, SHIM_T)
+    w = w.fuse(box(-SHIM_EAR_X, EAR_Y0 + SHIM_CLR, z0, 2 * SHIM_EAR_X, EAR_SLOT - 2 * SHIM_CLR, SHIM_T))
+    return w.removeSplitter()
+
+
 def screws():
     return [cyl(sx * SCREW_X, y, HEAD_FLOOR - SCREW_LEN, 3.0, SCREW_LEN) for sx in (-1, 1) for y in SCREW_Y]
 
@@ -348,6 +362,12 @@ print("valid:", b.isValid(), t.isValid(),
       "| connector vs halves:", round(k.common(b).Volume, 3), round(k.common(t).Volume, 3),
       "| screws vs halves:", round(sum(s.common(b).Volume + s.common(t).Volume for s in screws()), 3))
 
+sh = shim()
+print(f"shim {2 * SHIM_EAR_X:.1f} x {CONN_L - SHIM_CLR:.1f} x {SHIM_T} mm: two of them leave "
+      f"{CONN_H - 2 * SHIM_T:.1f} mm for the connector | valid: {sh.isValid()} | shim vs bottom/top: "
+      f"{round(sh.common(b).Volume, 3)} "
+      f"{round(sh.mirror(App.Vector(0, 0, 0), App.Vector(0, 0, 1)).common(t).Volume, 3)}")
+
 tops = {"top": t}
 refs = []
 for name, vm in VOLTMETERS.items():
@@ -362,7 +382,7 @@ for name, vm in VOLTMETERS.items():
 
 doc = App.newDocument("JammaFemaleHousing")
 objs = [("Bottom", b)] + [(n.replace("top", "Top"), s) for n, s in tops.items()] \
-    + [("Connector_reference", k)] + refs
+    + [("Shim", sh), ("Connector_reference", k)] + refs
 for name, shp in objs:
     o = doc.addObject("Part::Feature", name)
     o.Shape = shp
@@ -376,6 +396,10 @@ bp = b.copy()
 bp.translate(App.Vector(0, 0, -Z_BOT))
 Mesh.Mesh(bp.tessellate(0.02)).write(os.path.join(OUT_DIR, "bottom.stl"))
 print("bottom.stl", bp.BoundBox)
+sp = sh.copy()
+sp.translate(App.Vector(0, 0, CONN_H / 2))
+Mesh.Mesh(sp.tessellate(0.02)).write(os.path.join(OUT_DIR, "shim.stl"))
+print("shim.stl", sp.BoundBox)
 for name, shp in tops.items():
     tp = shp.copy()
     tp.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 180)

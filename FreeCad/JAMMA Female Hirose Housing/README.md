@@ -27,6 +27,7 @@ How the housing works:
 | `top.stl` | 1 | Upper half (parts side), without voltmeter |
 | `top_vm_small.stl` | (1) | Upper half with a window for the small voltmeter (0.28", 22.5 × 10 mm display, 2 wires) |
 | `top_vm_large.stl` | (1) | Upper half with a window for the large voltmeter (0.36", 22.5 × 14 mm display, 3 wires, DSN-DVM-368) |
+| `shim.stl` | (2) | Optional shim, 0.6 mm, for a connector lower than the 11.4 mm room (see below) |
 | `jamma_female_housing.py` | – | Parametric FreeCAD script that generates everything |
 | `jamma_female_housing.FCStd` | – | FreeCAD model, with the connector envelope and both voltmeters as reference |
 | 4 × M3x12 button head (ISO 7380) + 4 × M3 nuts | – | Same as the male housing. The head sits in a 6.2 mm counterbore, 4 mm deep. |
@@ -62,6 +63,10 @@ All STLs are already in print orientation, flat outer face on the bed and cavity
 2. If you use a voltmeter, press its display into the window of the top half, then solder its wires to the connector.
 3. Lay the top half upside down. Put the connector in with the row that carries **pins 1–28 toward the top half** (PARTS SIDE) and **pin 1 at the end with the power labels**. The ears go into the slot.
 4. Tie the wire groups to the bridges if you want, close with the bottom half, and tighten the 4 M3x12 screws from the top.
+
+## Shim for a lower connector
+
+If the connector moves up and down in an already printed housing, print two `shim.stl` (0.6 mm, 132 × 19.8 mm) instead of a new housing. Each one is a flat plate under the connector body, with two wings that go under the ears in the ear slot, so it cannot slide. Put one in each half, so the connector stays centred. Two shims leave 10.2 mm for the connector, which fits a connector just under 10 mm high. For a different play, change `SHIM_T` and run the script again.
 
 ## Before printing: check the measurements
 
