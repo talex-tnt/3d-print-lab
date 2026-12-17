@@ -10,8 +10,10 @@
 #   - the LS-32 mounting plate goes in from above into a pocket on the top face and is
 #     screwed to the stick body; the plate is flush with the wood (0.1 mm proud) and the
 #     steel sheet, once back on, holds it down
-# The cut-out outlines were measured from the cardboard tracings (photos in this folder),
+# The cut-out outlines were measured from the cardboard tracings (photos in imgs/),
 # calibrated on the plate, the ruler and the set square.
+# The rest of the panel (outline, where the two sticks are, buttons, bolts, coin trays)
+# comes from the 1:1 template panel_template/panel_template.svg and is only a reference.
 # FreeCAD script: edit the parameters below and run it again
 #   - from FreeCAD: Macro > Macros... > Execute
 #   - from a terminal: "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" seimitsu_adapter.py
@@ -21,7 +23,9 @@
 # relative to the centre of their stick hole.
 
 import os
+import re
 import math
+import xml.etree.ElementTree as ET
 import FreeCAD as App
 import Part
 import Mesh
@@ -149,9 +153,18 @@ BUTTONS = {
            ((-83.6, 61.0), (-100.0, -81.0, 29.0, 71.0))],
 }
 
-# Rough position of the two sticks on the panel (only for the context model)
-STICK_POS = {"P1": (-290.0, 60.0), "P2": (150.0, 25.0)}
-PANEL_W, PANEL_D = 900.0, 430.0
+# --- panel template (reference only: it does not change the adapters) ---
+# 1:1 top view of the steel sheet, in mm (SVG: X right, Y towards the player). In the model
+# the panel origin is the middle of the back edge (the screen side): X = right, Y = towards
+# the screen, so the whole panel is at Y < 0.
+TEMPLATE_SVG = os.path.join(OUT_DIR, "panel_template", "panel_template.svg")
+TEMPLATE_CX = 371.35   # SVG X of the panel centre line (the outline goes 0 ... 742.71)
+SHEET_BUTTON_HOLE = {30: 30.0, 24: 24.0}   # button holes in the sheet (Sanwa 30 / 24 mm, assumed)
+BUTTON_BODY_H = 30.0   # button body + microswitch below the sheet (rough)
+BEZEL_H   = 4.0        # button bezel above the sheet
+BOLT_D    = 6.0        # bolts through sheet and wood (head size from the template, shank assumed)
+BOLT_HEAD_H = 3.0
+COIN_TRAY_H = 20.0     # coin trays on the sheet (height not measured)
 
 PLATE_TOP = PLATE_PROUD
 POCKET_Z = PLATE_TOP - PLATE_T               # pocket floor = plate underside
@@ -159,6 +172,38 @@ TOP_Z = -TOP_GAP                             # adapter top face
 BOT_Z = POCKET_Z - HOUSING_H + PCB_CLR       # adapter bottom under the stick, just above the PCB
 FOOT_Z = -WOOD_T                             # adapter bottom elsewhere, flush with the wood
 HOLE = HOUSING + 2 * HOUSING_FIT
+
+
+# ---------- panel template ----------
+def load_template(path):
+    """outline, sticks, buttons, bolts and coin trays from the SVG template, in panel coordinates"""
+    def P(x, y):
+        return (float(x) - TEMPLATE_CX, -float(y))
+    ns = "{http://www.w3.org/2000/svg}"
+    root = ET.parse(path).getroot()
+    groups = {g.get("id"): g for g in root.iter(ns + "g")}
+    d = groups["outline"].find(ns + "path").get("d")
+    outline = [P(x, y) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)]
+
+    def circles(gid):
+        g = groups[gid]
+        labels = [t.text for t in g.findall(ns + "text")]
+        cs = g.findall(ns + "circle")
+        out = {}
+        for i, c in enumerate(cs):
+            name = labels[i] if len(labels) == len(cs) else f"{gid}{i + 1}"
+            out[name] = (P(c.get("cx"), c.get("cy")), float(c.get("r")))
+        return out
+
+    trays = []
+    for pg in groups["coin_trays"].findall(ns + "polygon"):
+        trays.append([P(*xy.split(",")) for xy in pg.get("points").split()])
+    return outline, circles("sticks"), circles("buttons"), circles("bolts"), trays
+
+
+T_OUTLINE, T_STICKS, T_BUTTONS, T_BOLTS, T_TRAYS = load_template(TEMPLATE_SVG)
+# where the two sticks are on the panel: centre of the stick hole
+STICK_POS = {"P1": T_STICKS["stkL"][0], "P2": T_STICKS["stkR"][0]}
 
 
 # ---------- 2D helpers (faces in the XY plane) ----------
@@ -356,20 +401,106 @@ def moved(shape, player):
     return s
 
 
+def panel_face():
+    return poly_face(T_OUTLINE)
+
+
+def bolt_holes(z0, h):
+    return [cyl(BOLT_D / 2, h, x, y, z0) for (x, y), r in T_BOLTS.values()]
+
+
 def wood():
-    b = prism(rect_face(-PANEL_W / 2, PANEL_W / 2, -PANEL_D / 2, PANEL_D / 2), -WOOD_T, WOOD_T)
+    """the wood board: same outline as the sheet (assumed), with the two measured cut-outs"""
+    b = prism(panel_face(), -WOOD_T, WOOD_T)
     for p in RECESS:
         b = b.cut(moved(prism(wall_face(p), -WOOD_T - 1, WOOD_T + 2), p))
-    return b
+    return b.cut(Part.makeCompound(bolt_holes(-WOOD_T - 1, WOOD_T + 2)))
+
+
+def button_size(r):
+    """30 or 24 mm button, from the bezel size on the template"""
+    return 30 if r > 17.0 else 24
 
 
 def sheet():
-    b = prism(rect_face(-PANEL_W / 2, PANEL_W / 2, -PANEL_D / 2, PANEL_D / 2), PLATE_TOP, SHEET_T)
+    b = prism(panel_face(), PLATE_TOP, SHEET_T)
+    holes = [moved(cyl(SHEET_HOLE / 2, SHEET_T + 2, 0, 0, PLATE_TOP - 1), p) for p in RECESS]
+    for (x, y), r in T_BUTTONS.values():
+        holes.append(cyl(SHEET_BUTTON_HOLE[button_size(r)] / 2, SHEET_T + 2, x, y, PLATE_TOP - 1))
+    holes += bolt_holes(PLATE_TOP - 1, SHEET_T + 2)
+    return b.cut(Part.makeCompound(holes))
+
+
+def panel_button(x, y, r):
+    """bezel on the sheet and body below it, at panel coordinates"""
+    top = PLATE_TOP + SHEET_T
+    body_r = button_size(r) / 2
+    bezel = cyl(r, BEZEL_H, x, y, top)
+    body = cyl(body_r, BUTTON_BODY_H + PLATE_TOP, x, y, -BUTTON_BODY_H)
+    return bezel.fuse(body)
+
+
+def panel_buttons():
+    return Part.makeCompound([panel_button(x, y, r) for (x, y), r in T_BUTTONS.values()])
+
+
+def bolts():
+    top = PLATE_TOP + SHEET_T
+    parts = []
+    for (x, y), r in T_BOLTS.values():
+        head = Part.makeSphere(r, V(x, y, top - r + BOLT_HEAD_H)).common(cyl(r, BOLT_HEAD_H, x, y, top))
+        parts.append(head.fuse(cyl(BOLT_D / 2, WOOD_T + SHEET_T + PLATE_TOP + 10, x, y, -WOOD_T - 10)))
+    return Part.makeCompound(parts)
+
+
+def coin_trays():
+    return Part.makeCompound([prism(poly_face(t), PLATE_TOP + SHEET_T, COIN_TRAY_H) for t in T_TRAYS])
+
+
+def panel_outline():
+    """the template outline as a wire on top of the sheet"""
+    v = [V(x, y, PLATE_TOP + SHEET_T) for x, y in T_OUTLINE]
+    return Part.makePolygon(v + [v[0]])
+
+
+def template_checks(adapters, w):
+    """compare the template with the measured data the adapters are built on"""
+    print("panel template checks:")
+    bb = panel_face().BoundBox
+    pts = T_OUTLINE[::-1] if sum(T_OUTLINE[i - 1][0] * T_OUTLINE[i][1] - T_OUTLINE[i][0] * T_OUTLINE[i - 1][1]
+                                 for i in range(len(T_OUTLINE))) < 0 else T_OUTLINE
+    left = STICK_POS["P1"][0] - ray_hit(pts, STICK_POS["P1"], (-1, 0))[0][0]
+    right = ray_hit(pts, STICK_POS["P2"], (1, 0))[0][0] - STICK_POS["P2"][0]
+    print(f"    panel {bb.XLength:.1f} x {bb.YLength:.1f} mm, sticks {math.dist(*STICK_POS.values()):.1f} mm apart "
+          f"(ruler 399.5), left edge -> P1 stick {left:.1f} mm (ruler 104.7), "
+          f"P2 stick -> right edge {right:.1f} mm (ruler 237.5)")
+    pf = prism(panel_face(), -WOOD_T - 1, WOOD_T + 2)
     for p in RECESS:
-        b = b.cut(moved(cyl(SHEET_HOLE / 2, SHEET_T + 2, 0, 0, -1), p))
-        for (bx, by), sw in BUTTONS[p]:
-            b = b.cut(moved(cyl(15.0, SHEET_T + 2, bx, by, -1), p))
-    return b
+        rec = moved(prism(wall_face(p), -WOOD_T, WOOD_T), p)
+        out = rec.cut(pf).Volume
+        near_bolt = min(Part.Vertex(V(x, y, -5)).distToShape(rec)[0] for (x, y), r in T_BOLTS.values())
+        print(f"    {p} cut-out: outside the panel {out:.1f} mm3, nearest bolt {near_bolt:.1f} mm from its wall")
+    for name, ((x, y), r) in T_BUTTONS.items():
+        p = "P1" if x < 0 else "P2"
+        sx, sy = STICK_POS[p]
+        rx, ry = x - sx, y - sy
+        # the button body goes through the wood in a cut-out: any of it in the wood is a misfit
+        body = cyl(button_size(r) / 2, WOOD_T, x, y, -WOOD_T)
+        in_wood = body.common(w).Volume / body.Volume * 100
+        est, sw = min(BUTTONS[p], key=lambda b: math.dist(b[0], (rx, ry)))
+        hit = moved(adapters[p], p).common(cyl(button_size(r) / 2, BUTTON_BODY_H, x, y, -BUTTON_BODY_H)).Volume
+        line = (f"    {name:8s} {button_size(r)} mm at ({rx:6.1f}, {ry:6.1f}) from the {p} stick, "
+                f"body in the wood {in_wood:.0f} %, vs adapter {hit:.0f} mm3")
+        off = math.dist(est, (rx, ry))
+        if off < 25:
+            line += f"; estimate ({est[0]:.1f}, {est[1]:.1f}) {off:.1f} mm off"
+            if sw:
+                # the estimated microswitch box, moved with the button to the template position
+                dx, dy = rx - est[0], ry - est[1]
+                x0, x1, y0, y1 = sw
+                box = prism(rect_face(x0 + dx, x1 + dx, y0 + dy, y1 + dy), -38, 30)
+                line += f", its microswitch there vs adapter {box.common(adapters[p]).Volume:.0f} mm3"
+        print(line)
 
 
 def buttons(player):
@@ -399,9 +530,18 @@ doc = App.newDocument("SeimitsuAdapter")
 w = wood()
 o = doc.addObject("Part::Feature", "Wood"); o.Shape = w
 o = doc.addObject("Part::Feature", "SteelSheet"); o.Shape = sheet()
+# the rest of the panel, from the template (reference only)
+grp = doc.addObject("App::DocumentObjectGroup", "PanelTemplate")
+grp.Label = "Panel template (reference)"
+for name, shp in (("PanelOutline", panel_outline()), ("PanelButtons", panel_buttons()),
+                  ("PanelBolts", bolts()), ("CoinTrays", coin_trays())):
+    o = doc.addObject("Part::Feature", name); o.Shape = shp
+    grp.addObject(o)
 
+adapters = {}
 for p in ("P1", "P2"):
     a, fp = adapter(p)
+    adapters[p] = a
     axes = screw_axes(p)
     screws = Part.makeCompound([screw_shape(h, ax) for h, ax, _ in axes])
     st = stick()
@@ -442,6 +582,8 @@ for p in ("P1", "P2"):
                       (f"Stick{p}", st), (f"Buttons{p}", bt)):
         o = doc.addObject("Part::Feature", name)
         o.Shape = moved(shp, p)
+        if name.startswith("Buttons"):
+            o.Label = f"Buttons{p} (keep-out used by the adapter)"
     # print orientation: bottom face on the bed (the thin area under the stick needs supports)
     ap = a.copy()
     ap.translate(V(0, 0, -FOOT_Z))
@@ -454,6 +596,7 @@ for p in ("P1", "P2"):
         t.translate(V(-c.x, -c.y, 0))
         Mesh.Mesh(t.tessellate(0.02)).write(os.path.join(OUT_DIR, "tab.stl"))
 
+template_checks(adapters, w)
 doc.recompute()
 doc.saveAs(os.path.join(OUT_DIR, "seimitsu_adapter.FCStd"))
 print(f"adapter top {TOP_Z:.2f}, bottom {BOT_Z:.2f} under the stick ({TOP_Z - BOT_Z:.2f} thick, "

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="758.7mm" height="432.4mm" viewBox="-8 -8 758.7 432.4">
+<style>text{font-family:Helvetica,Arial,sans-serif}</style>
+<g id="margin"><path d="M41.75,5.70 L40.61,6.00 L24.81,6.15 L21.46,6.50 L18.37,7.17 L14.71,8.46 L9.79,11.43 L6.53,14.54 L3.49,18.87 L1.87,23.09 L1.28,27.52 L-3.00,239.33 L-2.84,250.15 L-1.89,257.33 L-1.23,260.35 L1.76,268.53 L6.43,277.14 L8.41,280.06 L12.26,284.82 L16.76,289.37 L19.63,291.89 L23.76,294.96 L31.23,299.33 L36.75,301.63 L41.18,303.09 L66.31,309.02 L147.42,327.46 L162.36,331.04 L168.14,332.75 L238.31,349.46 L244.09,351.20 L303.98,365.07 L316.21,368.02 L326.49,370.87 L354.77,377.59 L359.24,378.21 L383.47,378.21 L387.94,377.59 L416.22,370.87 L426.50,368.02 L438.73,365.07 L498.62,351.20 L504.40,349.46 L574.57,332.75 L580.34,331.04 L595.29,327.46 L676.38,309.02 L701.78,303.02 L705.96,301.63 L711.47,299.33 L719.24,294.77 L723.08,291.89 L725.80,289.51 L730.45,284.82 L734.45,279.84 L736.42,276.89 L741.13,268.13 L743.83,260.73 L744.60,257.33 L745.57,249.80 L745.71,239.43 L741.42,27.52 L740.91,23.44 L739.22,18.87 L736.18,14.54 L732.91,11.43 L728.00,8.46 L724.33,7.17 L721.25,6.50 L717.89,6.15 L702.10,6.00 L701.13,5.82 L700.95,5.70 L700.55,0.44 L700.07,-1.29 L699.29,-2.43 L697.54,-3.73 L694.84,-4.17 L654.19,-3.94 L648.73,-3.70 L613.39,-3.45 L607.45,-3.21 L585.02,-3.21 L578.57,-2.96 L564.40,-3.02 L556.60,-3.29 L550.19,-2.97 L535.40,-3.22 L518.16,-2.98 L496.01,-3.24 L488.53,-2.99 L429.08,-3.00 L422.63,-2.76 L384.19,-2.76 L378.77,-2.56 L371.27,-2.77 L363.94,-2.56 L358.52,-2.76 L320.08,-2.76 L313.62,-3.00 L254.18,-2.99 L246.69,-3.24 L224.55,-2.98 L207.31,-3.22 L192.51,-2.97 L186.10,-3.29 L178.31,-3.02 L164.14,-2.96 L157.69,-3.21 L135.25,-3.21 L129.31,-3.45 L93.98,-3.70 L88.51,-3.94 L47.87,-4.17 L44.89,-3.61 L42.89,-1.79 L42.16,0.44 Z" fill="none" stroke="#e33" stroke-width="0.4" stroke-dasharray="3,2"/></g>
+<g id="outline"><path d="M371.35,0.23 L363.92,0.44 L358.52,0.24 L320.03,0.24 L313.63,-0.00 L254.13,0.01 L246.73,-0.24 L224.54,0.02 L207.36,-0.22 L192.46,0.03 L186.21,-0.29 L178.37,-0.02 L164.09,0.04 L157.69,-0.21 L135.19,-0.21 L129.29,-0.45 L93.90,-0.70 L88.50,-0.94 L47.85,-1.17 L46.19,-0.91 L45.44,-0.22 L45.11,0.95 L44.69,6.64 L44.13,7.75 L42.70,8.66 L40.90,9.00 L25.12,9.14 L21.77,9.48 L19.03,10.10 L15.99,11.17 L11.61,13.82 L8.80,16.49 L6.08,20.38 L4.77,23.83 L4.28,27.58 L0.00,239.39 L0.13,249.76 L1.08,256.93 L1.70,259.70 L4.40,267.10 L8.92,275.46 L10.74,278.17 L14.59,282.93 L18.88,287.26 L21.43,289.49 L25.27,292.37 L32.75,296.74 L37.89,298.86 L41.87,300.17 L66.99,306.10 L148.10,324.54 L163.14,328.14 L168.83,329.83 L239.09,346.57 L244.77,348.28 L304.67,362.15 L316.96,365.12 L327.18,367.95 L355.47,374.67 L359.25,375.21 L371.35,375.26 L383.46,375.21 L387.24,374.67 L415.52,367.95 L425.74,365.12 L438.04,362.15 L497.94,348.28 L503.62,346.57 L573.88,329.83 L579.57,328.14 L594.61,324.54 L675.71,306.10 L700.84,300.17 L704.81,298.86 L709.96,296.74 L717.44,292.37 L721.28,289.49 L723.82,287.26 L728.12,282.93 L731.96,278.17 L733.78,275.46 L738.31,267.10 L741.01,259.70 L741.63,256.93 L742.57,249.76 L742.71,239.39 L738.42,27.58 L737.93,23.83 L736.63,20.38 L733.91,16.49 L731.09,13.82 L726.72,11.17 L723.67,10.10 L720.94,9.48 L717.58,9.14 L701.80,9.00 L700.00,8.66 L698.58,7.75 L698.01,6.64 L697.59,0.95 L697.26,-0.22 L696.51,-0.91 L694.86,-1.17 L654.21,-0.94 L648.81,-0.70 L613.42,-0.45 L607.51,-0.21 L585.02,-0.21 L578.62,0.04 L564.34,-0.02 L556.50,-0.29 L550.24,0.03 L535.35,-0.22 L518.16,0.02 L495.98,-0.24 L488.58,0.01 L429.08,-0.00 L422.68,0.24 L384.19,0.24 L378.78,0.44 Z" fill="#ffffff" stroke="#000" stroke-width="0.5"/></g>
+<g id="coin_trays" fill="#cfd8ff" fill-opacity="0.5" stroke="#36c" stroke-width="0.4">
+<polygon points="183.8,55.8 74.7,55.8 73.2,0.6 182.7,0.5"/>
+<polygon points="675.5,56.8 563.2,56.8 563.6,0.4 676.4,0.4"/>
+</g>
+<g id="buttons">
+<circle cx="172.4" cy="186.5" r="18.1" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M168.4,186.5H176.4M172.4,182.5V190.5" stroke="#000" stroke-width="0.3"/>
+<text x="172.4" y="209.6" font-size="4" text-anchor="middle" fill="#d22">P1_bot1</text>
+<circle cx="213.4" cy="191.2" r="18.4" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M209.4,191.2H217.4M213.4,187.2V195.2" stroke="#000" stroke-width="0.3"/>
+<text x="213.4" y="214.6" font-size="4" text-anchor="middle" fill="#d22">P1_bot2</text>
+<circle cx="254.3" cy="196.1" r="18.2" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M250.3,196.1H258.3M254.3,192.1V200.1" stroke="#000" stroke-width="0.3"/>
+<text x="254.3" y="219.3" font-size="4" text-anchor="middle" fill="#d22">P1_bot3</text>
+<circle cx="191.9" cy="149.0" r="17.8" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M187.9,149.0H195.9M191.9,145.0V153.0" stroke="#000" stroke-width="0.3"/>
+<text x="191.9" y="171.9" font-size="4" text-anchor="middle" fill="#d22">P1_top1</text>
+<circle cx="233.5" cy="154.0" r="17.9" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M229.5,154.0H237.5M233.5,150.0V158.0" stroke="#000" stroke-width="0.3"/>
+<text x="233.5" y="176.9" font-size="4" text-anchor="middle" fill="#d22">P1_top2</text>
+<circle cx="274.3" cy="158.9" r="17.8" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M270.3,158.9H278.3M274.3,154.9V162.9" stroke="#000" stroke-width="0.3"/>
+<text x="274.3" y="181.6" font-size="4" text-anchor="middle" fill="#d22">P1_top3</text>
+<circle cx="576.6" cy="178.6" r="17.8" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M572.6,178.6H580.6M576.6,174.6V182.6" stroke="#000" stroke-width="0.3"/>
+<text x="576.6" y="201.4" font-size="4" text-anchor="middle" fill="#d22">P2_bot1</text>
+<circle cx="612.9" cy="163.0" r="17.9" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M608.9,163.0H616.9M612.9,159.0V167.0" stroke="#000" stroke-width="0.3"/>
+<text x="612.9" y="185.8" font-size="4" text-anchor="middle" fill="#d22">P2_bot2</text>
+<circle cx="649.3" cy="147.2" r="18.1" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M645.3,147.2H653.3M649.3,143.2V151.2" stroke="#000" stroke-width="0.3"/>
+<text x="649.3" y="170.3" font-size="4" text-anchor="middle" fill="#d22">P2_bot3</text>
+<circle cx="575.8" cy="136.1" r="17.7" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M571.8,136.1H579.8M575.8,132.1V140.1" stroke="#000" stroke-width="0.3"/>
+<text x="575.8" y="158.8" font-size="4" text-anchor="middle" fill="#d22">P2_top1</text>
+<circle cx="612.4" cy="120.8" r="17.8" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M608.4,120.8H616.4M612.4,116.8V124.8" stroke="#000" stroke-width="0.3"/>
+<text x="612.4" y="143.5" font-size="4" text-anchor="middle" fill="#d22">P2_top2</text>
+<circle cx="649.2" cy="104.5" r="18.0" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M645.2,104.5H653.2M649.2,100.5V108.5" stroke="#000" stroke-width="0.3"/>
+<text x="649.2" y="127.4" font-size="4" text-anchor="middle" fill="#d22">P2_top3</text>
+<circle cx="323.8" cy="112.2" r="16.1" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M319.8,112.2H327.8M323.8,108.2V116.2" stroke="#000" stroke-width="0.3"/>
+<text x="323.8" y="133.3" font-size="4" text-anchor="middle" fill="#d22">start1</text>
+<circle cx="421.7" cy="111.5" r="16.3" fill="none" stroke="#d22" stroke-width="0.4"/><path d="M417.7,111.5H425.7M421.7,107.5V115.5" stroke="#000" stroke-width="0.3"/>
+<text x="421.7" y="132.8" font-size="4" text-anchor="middle" fill="#d22">start2</text>
+</g>
+<g id="sticks">
+<circle cx="106.4" cy="142.6" r="29.8" fill="none" stroke="#22d" stroke-width="0.4"/><path d="M102.4,142.6H110.4M106.4,138.6V146.6" stroke="#000" stroke-width="0.3"/>
+<text x="106.4" y="177.4" font-size="4" text-anchor="middle" fill="#22d">stkL</text>
+<circle cx="504.9" cy="171.7" r="30.0" fill="none" stroke="#22d" stroke-width="0.4"/><path d="M500.9,171.7H508.9M504.9,167.7V175.7" stroke="#000" stroke-width="0.3"/>
+<text x="504.9" y="206.8" font-size="4" text-anchor="middle" fill="#22d">stkR</text>
+</g>
+<g id="bolts">
+<circle cx="372.4" cy="336.7" r="7.3" fill="none" stroke="#090" stroke-width="0.4"/><path d="M368.4,336.7H376.4M372.4,332.7V340.7" stroke="#000" stroke-width="0.3"/>
+<circle cx="124.7" cy="304.3" r="7.4" fill="none" stroke="#090" stroke-width="0.4"/><path d="M120.7,304.3H128.7M124.7,300.3V308.3" stroke="#000" stroke-width="0.3"/>
+<circle cx="618.8" cy="301.5" r="7.0" fill="none" stroke="#090" stroke-width="0.4"/><path d="M614.8,301.5H622.8M618.8,297.5V305.5" stroke="#000" stroke-width="0.3"/>
+<circle cx="23.5" cy="220.0" r="7.1" fill="none" stroke="#090" stroke-width="0.4"/><path d="M19.5,220.0H27.5M23.5,216.0V224.0" stroke="#000" stroke-width="0.3"/>
+<circle cx="718.9" cy="219.3" r="6.8" fill="none" stroke="#090" stroke-width="0.4"/><path d="M714.9,219.3H722.9M718.9,215.3V223.3" stroke="#000" stroke-width="0.3"/>
+<circle cx="372.0" cy="30.1" r="7.0" fill="none" stroke="#090" stroke-width="0.4"/><path d="M368.0,30.1H376.0M372.0,26.1V34.1" stroke="#000" stroke-width="0.3"/>
+<circle cx="22.8" cy="58.9" r="6.8" fill="none" stroke="#090" stroke-width="0.4"/><path d="M18.8,58.9H26.8M22.8,54.9V62.9" stroke="#000" stroke-width="0.3"/>
+<circle cx="719.8" cy="58.2" r="6.8" fill="none" stroke="#090" stroke-width="0.4"/><path d="M715.8,58.2H723.8M719.8,54.2V62.2" stroke="#000" stroke-width="0.3"/>
+</g>
+<g id="scale"><path d="M0,391.4217439272666h100" stroke="#000" stroke-width="0.6"/><path d="M0,388.4217439272666v6M100,388.4217439272666v6" stroke="#000" stroke-width="0.6"/><text x="50" y="399.4217439272666" font-size="5" text-anchor="middle">100 mm — check with a ruler after printing</text></g>
+<text x="371.4" y="411.4217439272666" font-size="5" text-anchor="middle">Virtua Space control panel — width 743 mm, depth 376 mm — black: outline, red dashed: 3 mm margin</text>
+</svg>

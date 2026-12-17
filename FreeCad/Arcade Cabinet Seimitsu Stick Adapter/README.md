@@ -44,6 +44,33 @@ The outlines come from the photos of the cardboard tracings (`IMG_2067`, `IMG_20
 
 The plate size (98 × 65, against the 97 of the datasheet) was measured on `IMG_2075`. The buttons near P1 come from the photos and are only good to about ±5 mm. The adapter keeps clear of the yellow button and of its microswitch, which points towards the stick.
 
+## Panel template (reference)
+
+`panel_template/` holds a 1:1 template of the whole control panel, made from top photos (an A4 sheet on the panel as scale) and checked with a ruler. The script reads `panel_template/panel_template.svg` and puts the rest of the panel around the adapters, in the group *Panel template (reference)* of the FreeCAD model:
+
+- the real panel outline (743 × 376 mm), used for both the steel sheet and the wood (the wood is assumed to have the same outline as the sheet)
+- where the two sticks are on the panel (until now this was guessed)
+- the 12 action buttons and the 2 start buttons, the 8 bolts and the 2 coin trays
+
+The template is only a reference: the adapters and their STL files don't change. The buttons the adapters keep clear of are still the old estimates (`BUTTONS`, objects `ButtonsP1` / `ButtonsP2`). The script prints how far each template button is from its estimate.
+
+![Panel overview](panel_overview.png)
+
+Ruler measurements behind the template (photos in `panel_template/ruler_photos`, with the readings drawn on them in `panel_template/ruler_readings`: red = edge read, green = ruler tick):
+
+| Measurement | Ruler | Template | Photos |
+|---|---|---|---|
+| Width at the top, under the top bolts | 735.5 mm | | 10–11 |
+| Width at the bottom, under the middle bolts | 743 mm | 742.7 | 12–13 |
+| Top edge, step to step | 654 mm | | 04–05 |
+| Left edge → P1 stick centre | 104.7 mm | 104.4 | 14–15 |
+| Stick to stick (shaft centres) | 399.5 mm | 399.6 | 01–02 |
+| P2 stick → right edge (check only) | 237.5 mm | 236.4 | 16–17 |
+
+Not used: photo 06 (P2 stick → edge, 242.5 mm), where the ruler wasn't straight and photos 16–17 replace it, and photos 07, 08 and 09, where the direction of the ruler is unclear. In the stick photos the zero is set by eye on the centre of the shaft. The outline, buttons and bolts come from the two photos in `panel_template/top_photos`. `panel_template_A4_print.pdf` is the same template split into A4 pages, to print at 100 %; its captions are still in Italian.
+
+In the model the panel origin is the middle of the screen-side edge (X right, Y towards the screen), so the panel is at Y < 0. Things that are only assumed: the holes in the sheet for the buttons (30 / 24 mm), the bolt shanks (6 mm), and the height of the coin trays (20 mm).
+
 ## Parts
 
 | File | Qty | What it is |
@@ -53,7 +80,8 @@ The plate size (98 × 65, against the 97 of the datasheet) was measured on `IMG_
 | `tab.stl` | 7 | Support tab 26.5 × 14 × 4 mm (3 for P1, 4 for P2), countersunk on the bed side |
 | `fit_test_p1.stl`, `fit_test_p2.stl` | 1 + 1 | 1.6 mm outline of each adapter, to test the fit before the real print |
 | `seimitsu_adapter.py` | – | Parametric FreeCAD script that generates everything |
-| `seimitsu_adapter.FCStd` | – | FreeCAD model: wood, steel sheet, adapters, screws, tabs, a stick dummy and the buttons, in place |
+| `seimitsu_adapter.FCStd` | – | FreeCAD model: wood, steel sheet, adapters, screws, tabs, a stick dummy and the buttons, in place, plus the panel template group |
+| `panel_template/` | – | 1:1 panel template (SVG, A4 PDF) and the photos it comes from |
 
 Hardware:
 
@@ -90,4 +118,4 @@ Everything is at the top of `seimitsu_adapter.py`:
 - Tabs: position (`TABS`), size and screws (`TAB_*`, `PILOT_*`)
 - Positions of the buttons to avoid: `BUTTONS`
 
-The panel and the steel sheet are only modelled roughly around the cut-outs. The cut-outs themselves are the measured ones.
+The panel and the steel sheet have the outline of the template, and the cut-outs are the measured ones. The template parameters (`TEMPLATE_*`, button holes, bolts, coin trays) only change the reference model.
