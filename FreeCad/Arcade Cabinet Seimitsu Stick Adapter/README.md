@@ -16,6 +16,36 @@ The panel is a 14.5 mm wood board with a 1.8 mm steel sheet on top, which comes 
 
 *Top view, as the player sees the panel (Y towards the screen). Brown: cut-out traced on the cardboard. Blue: adapter (the light blue rectangle is the plate pocket, the light blue shapes are the screwdriver openings on the top face). Green: screws where they cross the wall. Orange: nearby buttons and microswitches, estimated from the photos.*
 
+## Stick orientation: two variants
+
+The script builds two sets of files:
+
+- **Square** (no suffix): the stick is square to the screen. These are the first adapters.
+- **`_edge`**: each stick is turned to follow the slanted bottom edge in front of it, with UP pointing towards the middle of the panel. P1 turns 13.4° clockwise and P2 13.4° counter-clockwise, so both players get the same stick. The angle comes from the template (both slanted stretches of the edge are 13.36°, straight within 0.5 mm).
+
+![Stick orientation](stick_orientation.png)
+
+Aligning the sticks with the button rows was also looked at (`stick_orientation_buttons.png`). The rows are at 6.8° on P1 and 23.3° on P2, so the two sides would differ by 16.5°, and on P2 the turned plate would end up under the first button. The edge is the same on both sides and fits.
+
+In the `_edge` variant the plate pocket, the square hole and the thinner area under the stick turn with the stick. The wood cut-outs and the sheet holes stay where they are. Other changes:
+
+- The sides of the adapter are those of the square adapter plus the turned ones, up to 60 mm from the stick. The side screws of the square version keep their material, and no thin fingers are left next to the buttons.
+- The adapter keeps clear of the buttons where the template puts them, not of the old estimates: those are off by 3–19 mm, and the P1 black button estimate even ends up in the wood.
+- The 30 mm buttons are Seimitsu PS-14-GN, screw-in, with the switch built in, so nothing sticks out to the side. From the [Arcade Express drawing](https://www.arcadexpress.com/en/buttons/671-12162-seimitsu-ps-14-gn-japanese-arcade-push-button-with-thread-30mm.html): bezel 2.8 + 3 mm above the sheet, thread Ø 29.8 × 17 mm under the bezel, a knurled nut 6 mm thick against the sheet underside (about Ø 35.5, scaled from the drawing), then the switch housing (about 16 mm wide) and the terminals, 17.3 mm. Under a 1.8 mm sheet it goes 32.4 mm down ([Paradise Arcade](https://paradisearcadeshop.com/collections/joystick-ball-tops-bat-tops/products/seimitsu-ps-14-gn-30-mm-screw-in-button-blue) gives 32.5 mm). Over the whole height of the adapter (14.4 mm) the nut and the thread are the widest part, so the adapter keeps 5 mm clear of the nut (room to turn it, and for the error of the template; the square version keeps 2 mm). The 24 mm start buttons keep the old keep-out, with the estimated microswitch of the P2 start.
+- Screws and tabs either use the same holes in the wood as the square version or keep clear of all of them: at least 10 mm from a hole of the same kind, and 6 mm between a tab screw and the path of a side screw. So you can switch from one version to the other on the same panel. What moves:
+  - P1: the left screw on the screen side, from x = −40 to −50, away from the turned plate.
+  - P1 tabs: two on the left wall (y = 20, as before, and y = 5) and one on the screen-side wall (x = 30). On the player side the turned PCB runs parallel to the wall about 8 mm from it, which leaves no room for a tab.
+  - P2: the fourth tab moves to the left of the screen-side wall (x = −50). The other screws and tabs reuse the same holes.
+- Strips narrower than 10 mm between a keep-out and the wall are removed (no thin tips next to the buttons).
+- 100 % (P1) and 98 % (P2) of the plate rests on the adapter. On P2 the plate corner next to the first lower button is left open.
+- The PCB of the stick (72 × 73) stays inside the cut-out. The thinner area under the stick is kept at 94 × 94 for the microswitches. Turned, that square would just touch the wood at the screen-side left corner of P1, but the LS-32 microswitches are in the middle of the sides, not in the corners.
+
+The script checks every variant and prints the thinnest plastic around each screw hole and tab pilot (at least `MIN_WALL` = 1.6 mm), and which holes in the wood are reused or new.
+
+In the FreeCAD models the buttons are those of the template (*Panel template* group). `KeepOut…` holds the button bodies the adapter keeps clear of: it is hidden, because in the `_edge` model it sits on the template buttons, and in the square model it shows the old estimates. `Microswitches…` holds the microswitches that stick out (only the P2 start in the `_edge` model). The template buttons in the *Panel template* group are drawn as PS-14-GN: bezel, nut, thread and switch housing.
+
+![Variant _edge](top_view_edge.png)
+
 ## Screws
 
 Each screw is a 3.5 × 25 countersunk wood screw:
@@ -52,7 +82,7 @@ The plate size (98 × 65, against the 97 of the datasheet) was measured on `IMG_
 - where the two sticks are on the panel (until now this was guessed)
 - the 12 action buttons and the 2 start buttons, the 8 bolts and the 2 coin trays
 
-The template is only a reference: the adapters and their STL files don't change. The buttons the adapters keep clear of are still the old estimates (`BUTTONS`, objects `ButtonsP1` / `ButtonsP2`). The script prints how far each template button is from its estimate.
+The template doesn't change the square adapters. The buttons they keep clear of are still the old estimates (`BUTTONS`, objects `KeepOutP1` / `KeepOutP2` in the square model). The script prints how far each template button is from its estimate.
 
 ![Panel overview](panel_overview.png)
 
@@ -77,10 +107,15 @@ In the model the panel origin is the middle of the screen-side edge (X right, Y 
 |---|---|---|
 | `adapter_p1.stl` | 1 | P1 adapter, 113 × 117 × 14.4 mm |
 | `adapter_p2.stl` | 1 | P2 adapter, 107 × 147 × 14.4 mm |
-| `tab.stl` | 7 | Support tab 26.5 × 14 × 4 mm (3 for P1, 4 for P2), countersunk on the bed side |
+| `adapter_p1_edge.stl` | 1 | P1 adapter, `_edge` variant (stick turned 13.4° clockwise), 120 × 121 × 14.4 mm |
+| `adapter_p2_edge.stl` | 1 | P2 adapter, `_edge` variant (stick turned 13.4° counter-clockwise), 120 × 149 × 14.4 mm |
+| `tab.stl` | 7 | Support tab 26.5 × 14 × 4 mm (3 for P1, 4 for P2), countersunk on the bed side. The same in both variants |
 | `fit_test_p1.stl`, `fit_test_p2.stl` | 1 + 1 | 1.6 mm outline of each adapter, to test the fit before the real print |
+| `fit_test_p1_edge.stl`, `fit_test_p2_edge.stl` | 1 + 1 | The same for the `_edge` variant |
 | `seimitsu_adapter.py` | – | Parametric FreeCAD script that generates everything |
 | `seimitsu_adapter.FCStd` | – | FreeCAD model: wood, steel sheet, adapters, screws, tabs, a stick dummy and the buttons, in place, plus the panel template group |
+| `seimitsu_adapter_edge.FCStd` | – | The same model for the `_edge` variant |
+| `stick_orientation.py` | – | Draws the two stick orientation diagrams from the template |
 | `panel_template/` | – | 1:1 panel template (SVG, A4 PDF) and the photos it comes from |
 
 Hardware:
@@ -101,7 +136,7 @@ Hardware:
 1. Take the sheet off. Lay the panel on a flat table with the top of the wood facing up.
 2. Drop the adapter into the cut-out: it rests on the table and its top face ends up flush with the wood (0.1 mm below).
 3. Drill a 2.5 mm pilot in the wood through each screw hole, then drive the 6 screws through the openings on the top face.
-4. Turn the panel over and screw on the tabs: first the screw into the adapter, then the one into the wood, after a 2.5 mm pilot through the tab hole. Their position is in the FreeCAD model (`TabsP1`, `TabsP2`).
+4. Turn the panel over and screw on the tabs: first the screw into the adapter, then the one into the wood, after a 2.5 mm pilot through the tab hole. Their position is in the FreeCAD model of the variant you print (`TabsP1`, `TabsP2`).
 5. Unscrew the plate from the stick. Push the body in from below through the square hole.
 6. Put the plate in the pocket from above and screw it back onto the body.
 7. Put the sheet back on.
@@ -117,5 +152,6 @@ Everything is at the top of `seimitsu_adapter.py`:
 - Screws: position (`SCREWS`), length, angle and head (`SCREW_*`, `HEAD_Z`, `CHANNEL_D`)
 - Tabs: position (`TABS`), size and screws (`TAB_*`, `PILOT_*`)
 - Positions of the buttons to avoid: `BUTTONS`
+- Variants: `VARIANTS` (stick angle per player, the screws and tabs that move with it), `TURNED_HALF_W`, `MIN_HOLE_GAP`, `MIN_TAB_TO_SCREW`, `MIN_WALL`
 
 The panel and the steel sheet have the outline of the template, and the cut-outs are the measured ones. The template parameters (`TEMPLATE_*`, button holes, bolts, coin trays) only change the reference model.

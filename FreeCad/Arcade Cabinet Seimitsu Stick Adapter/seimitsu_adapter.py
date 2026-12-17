@@ -161,6 +161,14 @@ TEMPLATE_SVG = os.path.join(OUT_DIR, "panel_template", "panel_template.svg")
 TEMPLATE_CX = 371.35   # SVG X of the panel centre line (the outline goes 0 ... 742.71)
 SHEET_BUTTON_HOLE = {30: 30.0, 24: 24.0}   # button holes in the sheet (Sanwa 30 / 24 mm, assumed)
 BUTTON_BODY_H = 30.0   # button body + microswitch below the sheet (rough)
+# Seimitsu PS-14-GN, 30 mm screw-in button with the switch built in (drawing on arcadexpress.com,
+# scaled from its 29.8 / 24.4 dimensions): no microswitch sticks out to the side.
+PS14_NUT_D    = 35.5   # knurled nut, tightened against the sheet underside
+PS14_NUT_H    = 6.0
+PS14_THREAD_D = 29.8   # threaded body, 17 mm under the bezel (15.2 under a 1.8 mm sheet)
+PS14_THREAD_L = 17.0
+PS14_SWITCH_W = 16.2   # switch housing + terminals under the thread
+PS14_SWITCH_L = 17.3
 BEZEL_H   = 4.0        # button bezel above the sheet
 BOLT_D    = 6.0        # bolts through sheet and wood (head size from the template, shank assumed)
 BOLT_HEAD_H = 3.0
@@ -206,6 +214,48 @@ T_OUTLINE, T_STICKS, T_BUTTONS, T_BOLTS, T_TRAYS = load_template(TEMPLATE_SVG)
 STICK_POS = {"P1": T_STICKS["stkL"][0], "P2": T_STICKS["stkR"][0]}
 
 
+def edge_angle():
+    """angle of the two slanted stretches of the bottom edge (they are mirrored), degrees"""
+    def fit(sel):
+        n = len(sel); mx = sum(p[0] for p in sel) / n; my = sum(p[1] for p in sel) / n
+        k = sum((p[0] - mx) * (p[1] - my) for p in sel) / sum((p[0] - mx) ** 2 for p in sel)
+        return math.degrees(math.atan(k))
+    left = fit([p for p in T_OUTLINE if -330 < p[0] < -20 and p[1] < -295])
+    right = fit([p for p in T_OUTLINE if 20 < p[0] < 330 and p[1] < -295])
+    return (right - left) / 2
+
+
+EDGE_ANGLE = edge_angle()    # 13.4
+# Stick orientation, one set of files per variant (suffix of the file names). The angle is the
+# rotation of the stick, counter-clockwise seen from above.
+#   ""      : square to the screen (the first version)
+#   "_edge" : each stick follows the bottom edge in front of it, UP towards the middle of the
+#             panel: P1 clockwise, P2 counter-clockwise, the same angle (stick_orientation.png).
+#             The adapter keeps clear of the buttons where the template puts them (the
+#             estimates in BUTTONS are off: P2 by 10-19 mm, and the P1 black button estimate
+#             even ends up in the wood). Its sides are those of the square adapter plus the
+#             turned ones, capped at TURNED_HALF_W, so the screws of the square version keep
+#             their material. Screws and tabs that would end up on the turned plate or under
+#             the turned PCB are moved, at least MIN_HOLE_GAP from the holes the square version
+#             leaves in the wood: on P1 there is no room for a tab on the player side any more.
+VARIANTS = {
+    "": {"angle": {"P1": 0.0, "P2": 0.0}, "template_keepout": False},
+    "_edge": {"angle": {"P1": -EDGE_ANGLE, "P2": EDGE_ANGLE}, "template_keepout": True,
+              "screw_in_buttons": True,   # the 30 mm buttons are PS-14-GN: keep clear of the nut
+              "keep_margin": 5.0,         # gap to the nut: room to turn it, and for the template's error
+              "drop_thin": 10.0,  # drop strips narrower than this between a keep-out and the wall
+              "screws": {"P1": [((-50, 0), (0, 1)), ((0, 0), (0, 1)), ((38, 0), (0, 1)),
+                                ((-24, 0), (0, -1)), ((5, 0), (0, -1)), ((27, 0), (0, -1))]},
+              "tabs": {"P1": [((0, 20), (-1, 0)), ((0, 5), (-1, 0)), ((30, 0), (0, 1))],
+                       "P2": [((-20, 0), (0, -1)), ((20, 0), (0, -1)), ((-20, 0), (0, 1)), ((-50, 0), (0, 1))]}},
+}
+VARIANT = VARIANTS[""]       # the one being built
+TURNED_HALF_W = 60.0         # turned stick: the adapter goes at most this far from the stick along X
+MIN_HOLE_GAP = 10.0          # a moved screw goes at least this far from a hole of the square version
+MIN_WALL = 1.6               # check: plastic left around the screw holes and the tab pilots
+MIN_TAB_TO_SCREW = 6.0       # check: tab wood screw (vertical) to the path of a side screw in the wood
+
+
 # ---------- 2D helpers (faces in the XY plane) ----------
 def poly_face(pts, z=0.0):
     v = [V(x, y, z) for x, y in pts]
@@ -237,6 +287,41 @@ def prism(face, z0, h):
 
 def cyl(r, h, x, y, z):
     return Part.makeCylinder(r, h, V(x, y, z))
+
+
+def turned(shape, player):
+    """a shape of the stick frame, turned to the stick orientation of the variant"""
+    s = shape.copy()
+    a = VARIANT["angle"][player]
+    if a:
+        s.rotate(V(0, 0, 0), V(0, 0, 1), a)
+    return s
+
+
+def keepouts(player):
+    """buttons to keep clear of: centre, microswitch box (stick frame) and radius. The estimates,
+    or, if the variant says so, the template positions (body radius instead of the bezel), with
+    the estimated microswitch moved along with its button"""
+    if not VARIANT["template_keepout"]:
+        return [((bx, by), sw, BUTTON_R) for (bx, by), sw in BUTTONS[player]]
+    out = []
+    sx, sy = STICK_POS[player]
+    for (x, y), r in T_BUTTONS.values():
+        if (x < 0) != (player == "P1"):
+            continue
+        rx, ry = x - sx, y - sy
+        if VARIANT.get("screw_in_buttons") and button_size(r) == 30:
+            # the nut is the widest part in the adapter's height (thread below it), no side switch
+            out.append(((rx, ry), None, PS14_NUT_D / 2))
+            continue
+        est, sw = min(BUTTONS[player], key=lambda b: math.dist(b[0], (rx, ry)))
+        if sw and math.dist(est, (rx, ry)) < 25:
+            dx, dy = rx - est[0], ry - est[1]
+            sw = (sw[0] + dx, sw[1] + dx, sw[2] + dy, sw[3] + dy)
+        else:
+            sw = None
+        out.append(((rx, ry), sw, button_size(r) / 2))
+    return out
 
 
 def wall_face(player):
@@ -296,7 +381,7 @@ def screw_axes(player):
     pts = wall_points(player)
     out = []
     ca, sa = math.cos(math.radians(SCREW_ANGLE)), math.sin(math.radians(SCREW_ANGLE))
-    for origin, direction in SCREWS[player]:
+    for origin, direction in VARIANT.get("screws", {}).get(player, SCREWS[player]):
         p, i = ray_hit(pts, origin, direction)
         nx, ny = wall_normal(pts, i)
         d = WALL_CLR + SCREW_IN
@@ -327,7 +412,7 @@ def tab_frames(player):
     """(adapter screw, wood screw) for each tab"""
     pts = wall_points(player)
     out = []
-    for origin, direction in TABS[player]:
+    for origin, direction in VARIANT.get("tabs", {}).get(player, TABS[player]):
         p, i = ray_hit(pts, origin, direction)
         nx, ny = wall_normal(pts, i)
         d = WALL_CLR + TAB_IN
@@ -353,31 +438,45 @@ def tab_shape(p_in, p_out):
 # ---------- adapter ----------
 def footprint(player):
     f = biggest_face(wall_face(player).makeOffset2D(-WALL_CLR))
-    f = biggest_face(f.common(rect_face(-HALF_W if player == "P2" else -80, HALF_W, -100, 100)))
-    for (bx, by), sw in BUTTONS[player]:
-        f = biggest_face(f.cut(disc(bx, by, BUTTON_R + KEEP_MARGIN)))
+    limit = rect_face(-HALF_W if player == "P2" else -80, HALF_W, -100, 100)
+    if VARIANT["angle"][player]:
+        # the square sides plus the turned ones, capped
+        limit = limit.fuse(turned(limit, player)).removeSplitter()
+        limit = limit.common(rect_face(-TURNED_HALF_W if player == "P2" else -80, TURNED_HALF_W, -100, 100))
+    f = biggest_face(f.common(limit))
+    m = VARIANT.get("keep_margin", KEEP_MARGIN)
+    for (bx, by), sw, br in keepouts(player):
+        f = biggest_face(f.cut(disc(bx, by, br + m)))
         if sw:
             x0, x1, y0, y1 = sw
-            f = biggest_face(f.cut(rect_face(x0 - KEEP_MARGIN, x1 + KEEP_MARGIN, y0 - KEEP_MARGIN, y1 + KEEP_MARGIN)))
+            f = biggest_face(f.cut(rect_face(x0 - m, x1 + m, y0 - m, y1 + m)))
     # round the outer corners
     f = biggest_face(biggest_face(f.makeOffset2D(-CORNER_R)).makeOffset2D(CORNER_R))
+    t = VARIANT.get("drop_thin")
+    if t:
+        # pieces an opening of t/2 would remove: drop the real strips, not the corner slivers
+        wide = biggest_face(biggest_face(f.makeOffset2D(-t / 2)).makeOffset2D(t / 2))
+        for piece in f.cut(wide).Faces:
+            if piece.Area > 20.0:
+                f = biggest_face(f.cut(piece.makeOffset2D(0.05)))
+        f = biggest_face(biggest_face(f.makeOffset2D(-CORNER_R)).makeOffset2D(CORNER_R))
     return f
 
 
-def pocket():
+def pocket(player):
     pw, ph = PLATE_W + 2 * PLATE_FIT, PLATE_H + 2 * PLATE_FIT
-    return prism(rrect_face(pw, ph, 1.0), POCKET_Z, TOP_Z - POCKET_Z + 1)
+    return turned(prism(rrect_face(pw, ph, 1.0), POCKET_Z, TOP_Z - POCKET_Z + 1), player)
 
 
 def adapter(player):
     fp = footprint(player)
     body = prism(fp, FOOT_Z, TOP_Z - FOOT_Z)
     # thinner over the PCB / microswitches
-    body = body.cut(prism(rrect_face(2 * PCB_HALF, 2 * PCB_HALF, 3.0), FOOT_Z - 1, BOT_Z - FOOT_Z + 1))
+    body = body.cut(turned(prism(rrect_face(2 * PCB_HALF, 2 * PCB_HALF, 3.0), FOOT_Z - 1, BOT_Z - FOOT_Z + 1), player))
     # body of the stick
-    body = body.cut(prism(rrect_face(HOLE, HOLE, 1.5), FOOT_Z - 1, TOP_Z - FOOT_Z + 2))
+    body = body.cut(turned(prism(rrect_face(HOLE, HOLE, 1.5), FOOT_Z - 1, TOP_Z - FOOT_Z + 2), player))
     # plate pocket
-    body = body.cut(pocket())
+    body = body.cut(pocket(player))
     # wood screws into the walls
     for head, axis, p in screw_axes(player):
         body = body.cut(screw_cutter(head, axis))
@@ -387,9 +486,9 @@ def adapter(player):
     return body.removeSplitter(), fp
 
 
-def fit_test(fp):
+def fit_test(fp, player):
     """thin copy of the footprint, to test the fit in the cut-out before the real print"""
-    f = biggest_face(fp.cut(rrect_face(HOLE, HOLE, 1.5)))
+    f = biggest_face(fp.cut(turned(rrect_face(HOLE, HOLE, 1.5), player)))
     return prism(f, 0, FIT_T)
 
 
@@ -434,9 +533,16 @@ def sheet():
 def panel_button(x, y, r):
     """bezel on the sheet and body below it, at panel coordinates"""
     top = PLATE_TOP + SHEET_T
-    body_r = button_size(r) / 2
     bezel = cyl(r, BEZEL_H, x, y, top)
-    body = cyl(body_r, BUTTON_BODY_H + PLATE_TOP, x, y, -BUTTON_BODY_H)
+    if button_size(r) == 30:
+        # PS-14-GN: nut under the sheet, thread, switch housing
+        th = PS14_THREAD_L - SHEET_T
+        nut = cyl(PS14_NUT_D / 2, PS14_NUT_H, x, y, PLATE_TOP - PS14_NUT_H)
+        thread = cyl(PS14_THREAD_D / 2, th + SHEET_T, x, y, PLATE_TOP - th)
+        w = PS14_SWITCH_W
+        sw = prism(rect_face(x - w / 2, x + w / 2, y - w / 2, y + w / 2), PLATE_TOP - th - PS14_SWITCH_L, PS14_SWITCH_L)
+        return bezel.fuse([nut, thread, sw])
+    body = cyl(button_size(r) / 2, BUTTON_BODY_H + PLATE_TOP, x, y, -BUTTON_BODY_H)
     return bezel.fuse(body)
 
 
@@ -494,7 +600,7 @@ def template_checks(adapters, w):
         off = math.dist(est, (rx, ry))
         if off < 25:
             line += f"; estimate ({est[0]:.1f}, {est[1]:.1f}) {off:.1f} mm off"
-            if sw:
+            if sw and not (VARIANT.get("screw_in_buttons") and button_size(r) == 30):
                 # the estimated microswitch box, moved with the button to the template position
                 dx, dy = rx - est[0], ry - est[1]
                 x0, x1, y0, y1 = sw
@@ -503,17 +609,85 @@ def template_checks(adapters, w):
         print(line)
 
 
-def buttons(player):
+def buttons(player, which=("bodies", "switches")):
+    """what the adapter keeps clear of: button bodies and microswitch boxes"""
     parts = []
-    for (bx, by), sw in BUTTONS[player]:
-        parts.append(cyl(BUTTON_R, 30, bx, by, -30))
-        if sw:
+    for (bx, by), sw, br in keepouts(player):
+        if "bodies" in which:
+            parts.append(cyl(br, 30, bx, by, -30))
+        if sw and "switches" in which:
             x0, x1, y0, y1 = sw
             parts.append(prism(rect_face(x0, x1, y0, y1), -38, 30))
     return Part.makeCompound(parts)
 
 
-def stick():
+def wood_holes(player, suffix):
+    """holes a variant makes in the wood, seen from above: side screws as the segment from the
+    wall to the tip, tab wood screws (vertical) as a point"""
+    global VARIANT
+    saved, VARIANT = VARIANT, VARIANTS[suffix]
+    out = [("screw", ((wp[0], wp[1]), (h.x + ax.x * SCREW_L, h.y + ax.y * SCREW_L))) for h, ax, wp in screw_axes(player)]
+    out += [("tab", (ao, ao)) for _, ao in tab_frames(player)]
+    VARIANT = saved
+    return out
+
+
+def seg_dist(s1, s2):
+    """distance between two segments in the plane (points are zero-length segments)"""
+    def pt(q, s):
+        (ax, ay), (bx, by) = s
+        L2 = (bx - ax) ** 2 + (by - ay) ** 2
+        t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((q[0] - ax) * (bx - ax) + (q[1] - ay) * (by - ay)) / L2))
+        return math.dist(q, (ax + t * (bx - ax), ay + t * (by - ay)))
+    return min(pt(s1[0], s2), pt(s1[1], s2), pt(s2[0], s1), pt(s2[1], s1)) if not _cross(s1, s2) else 0.0
+
+
+def _cross(s1, s2):
+    def o(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    (a, b), (c, d) = s1, s2
+    return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+
+def hole_report(player, suffix):
+    """the holes of a variant in the wood against those the square version leaves (and against each
+    other): a screw or tab either reuses a hole or keeps clear of all of them"""
+    old, new = wood_holes(player, ""), wood_holes(player, suffix)
+    notes = []
+    for i, (kind, sg) in enumerate(new):
+        if any(k == kind and math.dist(sg[0], o[0]) < 0.5 for k, o in old):
+            notes.append(f"{kind} ({sg[0][0]:.0f}, {sg[0][1]:.0f}) reused")
+            continue
+        others = old + [h for j, h in enumerate(new) if j != i]
+        worst = None
+        for k, o in others:
+            if k == kind:
+                d, lim = math.dist(sg[0], o[0]), MIN_HOLE_GAP
+            else:
+                d, lim = seg_dist(sg, o), MIN_TAB_TO_SCREW
+            if d < lim and (worst is None or d - lim < worst[0] - worst[1]):
+                worst = (d, lim, k, o[0])
+        notes.append(f"{kind} ({sg[0][0]:.0f}, {sg[0][1]:.0f}) new" + ("" if worst is None else
+                     f" -- WARNING {worst[0]:.1f} mm from the {worst[2]} at ({worst[3][0]:.0f}, {worst[3][1]:.0f}), wants {worst[1]:.0f}"))
+    print("    holes in the wood: " + ", ".join(notes))
+
+
+def wall_check(player, a, fp):
+    """thinnest plastic between each screw hole / tab pilot and the empty space around the adapter
+    (notches, keep-outs, open sides; the 0.5 mm gap to the wall, where the screws come out, excluded)"""
+    inner = biggest_face(wall_face(player).makeOffset2D(-WALL_CLR - 0.05))
+    empty = prism(inner.cut(fp), FOOT_Z - 1, -FOOT_Z + 2)
+    out = []
+    for i, (h, ax, wp) in enumerate(screw_axes(player)):
+        hole = Part.makeCylinder(SCREW_D / 2, 30, h, ax).fuse(Part.makeCylinder(CHANNEL_D / 2, 40, h, -ax))
+        hole = hole.common(prism(fp, FOOT_Z, TOP_Z - FOOT_Z))
+        out.append((f"screw {i}", hole.distToShape(empty)[0] if hole.Volume > 0 else 0.0))
+    for i, (a_in, a_out) in enumerate(tab_frames(player)):
+        out.append((f"tab {i} pilot", cyl(PILOT_D / 2, PILOT_DEPTH, a_in[0], a_in[1], FOOT_Z).distToShape(empty)[0]))
+    return out
+
+
+def stick(player):
     top = PLATE_TOP
     plate = prism(rect_face(-PLATE_W / 2, PLATE_W / 2, -PLATE_H / 2, PLATE_H / 2), top - PLATE_T, PLATE_T)
     plate = plate.cut(cyl(12.0, 5, 0, 0, top - 3))
@@ -522,83 +696,107 @@ def stick():
     lower = prism(rect_face(-40, 40, -40, 40), zb - 31.8, 31.8 - HOUSING_H)
     shaft = cyl(4.75, 27.5, 0, 0, top)
     ball = Part.makeSphere(17.5, V(0, 0, top + 27.5 + 16.75))
-    return Part.makeCompound([plate, housing, lower, shaft, ball])
+    return turned(Part.makeCompound([plate, housing, lower, shaft, ball]), player)
 
 
 # ---------- build ----------
-doc = App.newDocument("SeimitsuAdapter")
-w = wood()
-o = doc.addObject("Part::Feature", "Wood"); o.Shape = w
-o = doc.addObject("Part::Feature", "SteelSheet"); o.Shape = sheet()
-# the rest of the panel, from the template (reference only)
-grp = doc.addObject("App::DocumentObjectGroup", "PanelTemplate")
-grp.Label = "Panel template (reference)"
-for name, shp in (("PanelOutline", panel_outline()), ("PanelButtons", panel_buttons()),
-                  ("PanelBolts", bolts()), ("CoinTrays", coin_trays())):
-    o = doc.addObject("Part::Feature", name); o.Shape = shp
-    grp.addObject(o)
+def build(suffix):
+    global VARIANT
+    VARIANT = VARIANTS[suffix]
+    print(f"=== variant '{suffix or 'square'}': stick angle P1 {VARIANT['angle']['P1']:.1f}, P2 {VARIANT['angle']['P2']:.1f} degrees")
+    doc = App.newDocument("SeimitsuAdapter" + suffix)
+    w = wood()
+    o = doc.addObject("Part::Feature", "Wood"); o.Shape = w
+    o = doc.addObject("Part::Feature", "SteelSheet"); o.Shape = sheet()
+    # the rest of the panel, from the template (reference only)
+    grp = doc.addObject("App::DocumentObjectGroup", "PanelTemplate")
+    grp.Label = "Panel template (reference)"
+    for name, shp in (("PanelOutline", panel_outline()), ("PanelButtons", panel_buttons()),
+                      ("PanelBolts", bolts()), ("CoinTrays", coin_trays())):
+        o = doc.addObject("Part::Feature", name); o.Shape = shp
+        grp.addObject(o)
 
-adapters = {}
-for p in ("P1", "P2"):
-    a, fp = adapter(p)
-    adapters[p] = a
-    axes = screw_axes(p)
-    screws = Part.makeCompound([screw_shape(h, ax) for h, ax, _ in axes])
-    st = stick()
-    bt = buttons(p)
-    # checks
-    hit_wood = moved(a, p).common(w).Volume
-    hit_stick = a.common(st).Volume
-    hit_buttons = a.common(bt).Volume
-    bb = a.optimalBoundingBox()
-    print(f"{p}: adapter {bb.XLength:.1f} x {bb.YLength:.1f} x {bb.ZLength:.1f} mm, valid {a.isValid()}, "
-          f"volume {a.Volume / 1000:.1f} cm3")
-    print(f"    overlap with wood {hit_wood:.2f} mm3, stick {hit_stick:.2f} mm3, buttons {hit_buttons:.2f} mm3")
-    # material under the plate (what holds it up)
-    pw, ph = PLATE_W + 2 * PLATE_FIT, PLATE_H + 2 * PLATE_FIT
-    seat = prism(rrect_face(pw, ph, 1.0), FOOT_Z - 1, POCKET_Z - FOOT_Z + 1)
-    seat = seat.cut(prism(rrect_face(HOLE, HOLE, 1.5), FOOT_Z - 2, WOOD_T + 4))
-    ta = math.tan(math.radians(SCREW_ANGLE))
-    above = TOP_Z - (HEAD_Z - SCREW_IN * ta + SCREW_D / 2 / math.cos(math.radians(SCREW_ANGLE)))
-    print(f"    screws: {above:.1f} mm of adapter above the hole at the adapter edge")
-    for i, (h, ax, wp) in enumerate(axes):
-        tip = h + ax * SCREW_L
-        sc = moved(screw_shape(h, ax), p)
-        in_wood = sc.common(w).Volume / (math.pi * 1.75 ** 2)
-        print(f"    screw {i}: wall at ({wp[0]:.1f}, {wp[1]:.1f}), tip Z {tip.z:.1f}, "
-              f"~{in_wood:.1f} mm in the wood, channel cuts under the plate: "
-              f"{screw_cutter(h, ax).common(seat).Volume:.1f} mm3")
-    tabs = [tab_shape(a_in, a_out) for a_in, a_out in tab_frames(p)]
-    pcb_zone = prism(rrect_face(2 * PCB_HALF, 2 * PCB_HALF, 3.0), FOOT_Z - 40, 40)
-    cutters = Part.makeCompound([screw_cutter(h, ax) for h, ax, _ in axes])
-    for i, (a_in, a_out) in enumerate(tab_frames(p)):
-        pilot = cyl(PILOT_D / 2 + 1.0, PILOT_DEPTH, a_in[0], a_in[1], FOOT_Z)   # pilot + 1 mm wall
-        print(f"    tab {i}: adapter screw ({a_in[0]:.1f}, {a_in[1]:.1f}), wood screw ({a_out[0]:.1f}, {a_out[1]:.1f}), "
-              f"under the PCB square {tabs[i].common(pcb_zone).Volume:.1f} mm3, "
-              f"pilot vs side screws {pilot.common(cutters).Volume:.1f} mm3, "
-              f"pilot in solid {pilot.common(a).Volume / pilot.Volume * 100:.0f} %, "
-              f"tab vs wood {moved(tabs[i], p).common(w).Volume:.1f} mm3")
-    for name, shp in ((f"Adapter{p}", a), (f"Screws{p}", screws), (f"Tabs{p}", Part.makeCompound(tabs)),
-                      (f"Stick{p}", st), (f"Buttons{p}", bt)):
-        o = doc.addObject("Part::Feature", name)
-        o.Shape = moved(shp, p)
-        if name.startswith("Buttons"):
-            o.Label = f"Buttons{p} (keep-out used by the adapter)"
-    # print orientation: bottom face on the bed (the thin area under the stick needs supports)
-    ap = a.copy()
-    ap.translate(V(0, 0, -FOOT_Z))
-    Mesh.Mesh(ap.tessellate(0.05)).write(os.path.join(OUT_DIR, f"adapter_{p.lower()}.stl"))
-    Mesh.Mesh(fit_test(fp).tessellate(0.05)).write(os.path.join(OUT_DIR, f"fit_test_{p.lower()}.stl"))
-    if p == "P2":
-        t = tabs[0].copy()
-        t.translate(V(0, 0, -(FOOT_Z - TAB_T)))
-        c = t.BoundBox.Center
-        t.translate(V(-c.x, -c.y, 0))
-        Mesh.Mesh(t.tessellate(0.02)).write(os.path.join(OUT_DIR, "tab.stl"))
+    adapters = {}
+    for p in ("P1", "P2"):
+        a, fp = adapter(p)
+        adapters[p] = a
+        axes = screw_axes(p)
+        screws = Part.makeCompound([screw_shape(h, ax) for h, ax, _ in axes])
+        st = stick(p)
+        bt = buttons(p)
+        # checks
+        hit_wood = moved(a, p).common(w).Volume
+        hit_stick = a.common(st).Volume
+        hit_buttons = a.common(bt).Volume
+        bb = a.optimalBoundingBox()
+        print(f"{p}: adapter {bb.XLength:.1f} x {bb.YLength:.1f} x {bb.ZLength:.1f} mm, valid {a.isValid()}, "
+              f"volume {a.Volume / 1000:.1f} cm3")
+        print(f"    overlap with wood {hit_wood:.2f} mm3, stick {hit_stick:.2f} mm3, buttons {hit_buttons:.2f} mm3")
+        # material under the plate (what holds it up)
+        pw, ph = PLATE_W + 2 * PLATE_FIT, PLATE_H + 2 * PLATE_FIT
+        seat = prism(rrect_face(pw, ph, 1.0), FOOT_Z - 1, POCKET_Z - FOOT_Z + 1)
+        seat = turned(seat.cut(prism(rrect_face(HOLE, HOLE, 1.5), FOOT_Z - 2, WOOD_T + 4)), player=p)
+        # how much of the plate rests on the adapter (the pocket floor), the stick hole excluded
+        floor = turned(biggest_face(rrect_face(PLATE_W, PLATE_H, 0.5).cut(rrect_face(HOLE, HOLE, 1.5))), p)
+        floor.translate(V(0, 0, POCKET_Z - 0.2))
+        rest = floor.common(a).Area / floor.Area * 100
+        print(f"    plate resting on the adapter: {rest:.0f} % of its area outside the stick hole")
+        ta = math.tan(math.radians(SCREW_ANGLE))
+        above = TOP_Z - (HEAD_Z - SCREW_IN * ta + SCREW_D / 2 / math.cos(math.radians(SCREW_ANGLE)))
+        print(f"    screws: {above:.1f} mm of adapter above the hole at the adapter edge")
+        for i, (h, ax, wp) in enumerate(axes):
+            tip = h + ax * SCREW_L
+            sc = moved(screw_shape(h, ax), p)
+            in_wood = sc.common(w).Volume / (math.pi * 1.75 ** 2)
+            print(f"    screw {i}: wall at ({wp[0]:.1f}, {wp[1]:.1f}), tip Z {tip.z:.1f}, "
+                  f"~{in_wood:.1f} mm in the wood, channel cuts under the plate: "
+                  f"{screw_cutter(h, ax).common(seat).Volume:.1f} mm3")
+        tabs = [tab_shape(a_in, a_out) for a_in, a_out in tab_frames(p)]
+        pcb_zone = turned(prism(rrect_face(2 * PCB_HALF, 2 * PCB_HALF, 3.0), FOOT_Z - 40, 40), p)
+        cutters = Part.makeCompound([screw_cutter(h, ax) for h, ax, _ in axes])
+        for i, (a_in, a_out) in enumerate(tab_frames(p)):
+            pilot = cyl(PILOT_D / 2 + 1.0, PILOT_DEPTH, a_in[0], a_in[1], FOOT_Z)   # pilot + 1 mm wall
+            print(f"    tab {i}: adapter screw ({a_in[0]:.1f}, {a_in[1]:.1f}), wood screw ({a_out[0]:.1f}, {a_out[1]:.1f}), "
+                  f"under the PCB square {tabs[i].common(pcb_zone).Volume:.1f} mm3, "
+                  f"pilot vs side screws {pilot.common(cutters).Volume:.1f} mm3, "
+                  f"pilot in solid {pilot.common(a).Volume / pilot.Volume * 100:.0f} %, "
+                  f"tab vs wood {moved(tabs[i], p).common(w).Volume:.1f} mm3")
+        walls = wall_check(p, a, fp)
+        print("    thinnest wall: " + ", ".join(f"{n} {d:.1f} mm" + (" (THIN)" if d < MIN_WALL else "") for n, d in walls))
+        if suffix:
+            hole_report(p, suffix)
+        for name, shp in ((f"Adapter{p}", a), (f"Screws{p}", screws), (f"Tabs{p}", Part.makeCompound(tabs)),
+                          (f"Stick{p}", st), (f"KeepOut{p}", buttons(p, ("bodies",))),
+                          (f"Microswitches{p}", buttons(p, ("switches",)))):
+            if not shp.Solids:
+                continue
+            o = doc.addObject("Part::Feature", name)
+            o.Shape = moved(shp, p)
+            if name.startswith("KeepOut"):
+                where = "template positions" if VARIANT["template_keepout"] else "estimated positions"
+                o.Label = f"KeepOut{p} (button bodies the adapter keeps clear of, {where})"
+                o.Visibility = False        # it sits on the buttons of the panel template
+            if name.startswith("Microswitches"):
+                o.Label = f"Microswitches{p} (the ones that stick out, estimated)"
+        # print orientation: bottom face on the bed (the thin area under the stick needs supports)
+        ap = a.copy()
+        ap.translate(V(0, 0, -FOOT_Z))
+        Mesh.Mesh(ap.tessellate(0.05)).write(os.path.join(OUT_DIR, f"adapter_{p.lower()}{suffix}.stl"))
+        Mesh.Mesh(fit_test(fp, p).tessellate(0.05)).write(os.path.join(OUT_DIR, f"fit_test_{p.lower()}{suffix}.stl"))
+        if p == "P2" and suffix == "":   # the tab is the same in every variant
+            t = tabs[0].copy()
+            t.translate(V(0, 0, -(FOOT_Z - TAB_T)))
+            c = t.BoundBox.Center
+            t.translate(V(-c.x, -c.y, 0))
+            Mesh.Mesh(t.tessellate(0.02)).write(os.path.join(OUT_DIR, "tab.stl"))
 
-template_checks(adapters, w)
-doc.recompute()
-doc.saveAs(os.path.join(OUT_DIR, "seimitsu_adapter.FCStd"))
+    template_checks(adapters, w)
+    doc.recompute()
+    doc.saveAs(os.path.join(OUT_DIR, f"seimitsu_adapter{suffix}.FCStd"))
+
+
+for suffix in VARIANTS:
+    build(suffix)
 print(f"adapter top {TOP_Z:.2f}, bottom {BOT_Z:.2f} under the stick ({TOP_Z - BOT_Z:.2f} thick, "
       f"{BOT_Z - POCKET_Z:.2f} under the plate) and {FOOT_Z:.2f} outside ({TOP_Z - FOOT_Z:.2f} thick), "
       f"ball bottom {PLATE_TOP + 27.5 - SHEET_T:.1f} mm above the sheet")
