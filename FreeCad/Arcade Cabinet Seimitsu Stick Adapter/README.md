@@ -90,14 +90,16 @@ Ruler measurements behind the template (photos in `panel_template/ruler_photos`,
 
 | Measurement | Ruler | Template | Photos |
 |---|---|---|---|
-| Width at the top, under the top bolts | 735.5 mm | | 10–11 |
+| Width at the top, under the top bolts | 735.5 mm | 742.7 (not used, see below) | 10–11 |
 | Width at the bottom, under the middle bolts | 743 mm | 742.7 | 12–13 |
 | Top edge, step to step | 654 mm | | 04–05 |
 | Left edge → P1 stick centre | 104.7 mm | 104.4 | 14–15 |
 | Stick to stick (shaft centres) | 399.5 mm | 399.6 | 01–02 |
 | P2 stick → right edge (check only) | 237.5 mm | 236.4 | 16–17 |
 
-Not used: photo 06 (P2 stick → edge, 242.5 mm), where the ruler wasn't straight and photos 16–17 replace it, and photos 07, 08 and 09, where the direction of the ruler is unclear. In the stick photos the zero is set by eye on the centre of the shaft. The outline, buttons and bolts come from the two photos in `panel_template/top_photos`. `panel_template_A4_print.pdf` is the same template split into A4 pages, to print at 100 %; its captions are still in Italian.
+The sides of the panel are vertical, square to the top edge, so the template is 742.7 mm wide at the top too. The top width of 735.5 mm doesn't fit with straight sides and is taken as a misreading. It made the first template slightly flared towards the player, about 4 mm per side.
+
+Also not used: photo 06 (P2 stick → edge, 242.5 mm), where the ruler wasn't straight and photos 16–17 replace it, and photos 07, 08 and 09, where the direction of the ruler is unclear. In the stick photos the zero is set by eye on the centre of the shaft. The outline, buttons and bolts come from the two photos in `panel_template/top_photos`. `panel_template_A4_print.pdf` is the same template split into A4 pages, to print at 100 %; its captions are still in Italian.
 
 In the model the panel origin is the middle of the screen-side edge (X right, Y towards the screen), so the panel is at Y < 0. Things that are only assumed: the holes in the sheet for the buttons (30 / 24 mm), the bolt shanks (6 mm), and the height of the coin trays (20 mm).
 
