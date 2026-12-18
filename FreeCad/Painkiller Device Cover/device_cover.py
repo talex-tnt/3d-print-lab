@@ -45,6 +45,7 @@ PLATE      = 1.6      # front plate thickness
 LIP_IN     = 1.0      # how far the corner hooks reach in over the step
 TAB_LIP_IN = 2.0      # same for the 4 flexible side tabs under the slots: a bit longer than the
                       # original (1.0) so they still grip if the print comes out slightly wide
+TAB_LIP_IN_ANT = 3.0  # the 2 tabs on the antenna half: 1 mm longer still, the cover lifted there
 LIP_LEAD   = 0.25     # hook overhang at its lower (leading) edge: the slope helps it slide on
 CORNER_HOOK = 9.0     # length of the corner hooks along the long sides, from the ends
 CLEAR      = 0.15     # gap per side between the device and the walls (for the adapter position)
@@ -63,7 +64,10 @@ END_R      = (4.5, 3.5)   # rounding of the top edge at the short ends: along X,
 DOME_BASE  = (66.0, 47.8)   # ellipse where it rises from the plate (X, Y), clearly visible from above
 DOME_N     = 6.0            # profile z = H * (1 - r^N), r = 0 middle .. 1 base: convex all the way,
                             # crisp at the base, rounded over the top where the openings are
-DOME_SKIN  = 1.8            # thickness (vertical)
+DOME_SKIN  = 1.2            # thickness (vertical): 3 perimeters of 0.4
+DOME_LOWER = 1.6            # the print had ~1 mm too much room over the buttons (with 1.8 skin), and the
+                            # skin is now 0.6 thinner from the top: dome this much
+                            # lower than the measured total height
 
 # --- button opening: 2 side lobes + the power button opening inside a ring ---
 OPEN       = (54.0, 32.0)   # outer oval of the opening (X, Y)
@@ -76,18 +80,27 @@ LOBE_R     = 3.0            # rounding of the lobe tips
 ADP_W      = 12.4     # adapter width (Y)
 ADP_T      = 6.5      # adapter thickness (Z)
 ADP_OUT    = 21.0     # how far the adapter sticks out past the device end
-ADP_TOP    = -2.4     # Z of the adapter's front face (below the device front face)
+ADP_TOP    = -3.2     # Z of the adapter's front face (below the device front face): the device's
+                      # micro-USB sits low, towards its back (photos: centre ~6.4 below the front face)
 ADP_Y      = 0.0      # adapter centre across the device
 
 # --- extension of the cover over the adapter ---
-HOOD_CLR   = 0.4      # clearance around the adapter (sides and top)
-HOOD_SHORT = 0.5      # the cover ends this much before the adapter's USB-C face (room for the plug)
-HOOD_CLR_B = 0.3      # clearance under the adapter
-HOOD_ENTRY = 0.8      # chamfer around the tunnel entry, to guide the adapter in
-TUNNEL_R   = 1.2      # rounding of the tunnel's inside edges (the adapter has rounded edges)
+HOOD_CLR   = 0.4      # clearance at the adapter's sides
+HOOD_CLR_T = 1.0      # clearance above it   } generous vertical play: the micro-USB plug lines the
+HOOD_CLR_B = 1.0      # clearance under it   } adapter up with the port by itself (a shim can take it up)
+STOP_GAP   = 0.3      # the tunnel goes on this much past the adapter's USB-C face, then a stop wall:
+STOP_T     = 1.5      # its thickness: the adapter hits it when the USB-C cable is pulled
+STOP_W     = 10.4     # opening in it for the USB-C plug: catches (ADP_W - STOP_W) / 2 of the adapter
+                      # on each side, the plug's plastic body must fit through
+STOP_R     = 1.0      # rounding of the opening's corners
+HOOD_ENTRY = 0.5      # chamfer around the opening, outside
+TUNNEL_R   = 1.2      # rounding of the tunnel's upper inside edges
 EXT_PLAN_R = 14.0     # radius of the extension's far corners, seen from the front
-EXT_BOT_R  = 8.0      # radius of its lower edges at the far end: almost round around the adapter
-EXT_TIP_R  = 3.5      # rounding of the top edge at the far end
+EXT_BELOW  = 3.5      # past the device end the underside goes this much below the walls (middle),
+                      # following the device's back: same arch and shoulders as the face, mirrored
+EXT_BLEND  = 5.0      # length over which the underside changes from flat to that shape
+EXT_STEP   = 0.3      # share of EXT_BELOW it drops at once, at the device end
+EXT_TIP_R  = 3.5      # rounding of the top and bottom edges at the far end
 BUILD_EXTENSION = True  # False = plain replica of the original (used to compare with the photos)
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.getcwd()
@@ -99,16 +112,17 @@ IN_L, IN_W = OUT_L - 2 * WALL, OUT_W - 2 * WALL
 IN_R = max(OUT_R - WALL, 0.5)
 DEV_L = IN_L - 2 * CLEAR                         # device length (only used to place the adapter)
 DEPTH = COVER_H - PLATE - LIP_T                  # from the device face down to the step under the hooks
-DOME_H = TOTAL_H - COVER_H                       # dome height above the flat face
+DOME_H = TOTAL_H - COVER_H - DOME_LOWER          # dome height above the flat face
 SLOT_X = (SLOT_OUT + SLOT_INN) / 4               # slot centre, from the middle
 SLOT_L = (SLOT_OUT - SLOT_INN) / 2
 RING_IN = (RING_OUT[0] - 2 * RING_BAND, RING_OUT[1] - 2 * RING_BAND)
 Z_BED = -(DEPTH + LIP_T)          # bottom of the walls (on the print bed)
 Z_TOP = PLATE
 X_END = IN_L / 2                  # device end (USB side, +X)
-HOOD_END = DEV_L / 2 + ADP_OUT - HOOD_SHORT   # far end of the extended cover
+X_FACE = DEV_L / 2 + ADP_OUT                    # the adapter's USB-C face
+HOOD_END = X_FACE + STOP_GAP + STOP_T           # far end of the extended cover
 HOOD_IN_W = ADP_W + 2 * HOOD_CLR
-HOOD_CEIL = ADP_TOP + HOOD_CLR    # tunnel ceiling
+HOOD_CEIL = ADP_TOP + HOOD_CLR_T  # tunnel ceiling
 floor_top = ADP_TOP - ADP_T - HOOD_CLR_B
 BIG = 400.0
 
@@ -188,6 +202,26 @@ def section(x, w, top, arch_r, rt, rb, zb):
     return Part.Wire(e)
 
 
+def section2(x, w, top, arch_r, rt, bot, barch_r, rs):
+    """Closed cross-section wire at X: the top as in `section`, the bottom the same shape upside
+    down (arch barch_r with its lowest point at bot, shoulders rs). Returns (wire, vertical side)."""
+    p = end_profile(w, top, arch_r, rt, 0, 0)
+    q = end_profile(w, -bot, barch_r, rs, 0, 0)
+    P = lambda y, z: V(x, y, z)
+    L = lambda a, b: Part.LineSegment(a, b).toShape()
+    A = lambda a, m, b: Part.Arc(a, m, b).toShape()
+    y1, zt, zb = w / 2, p["zc"], -q["zc"]
+    e = [A(P(-q["ty"], -q["tz"]), P(0, bot), P(q["ty"], -q["tz"])),
+         A(P(q["ty"], -q["tz"]), P(q["mid"][0], -q["mid"][1]), P(y1, zb)),
+         L(P(y1, zb), P(y1, zt)),
+         A(P(y1, zt), P(p["mid"][0], p["mid"][1]), P(p["ty"], p["tz"])),
+         A(P(p["ty"], p["tz"]), P(0, top), P(-p["ty"], p["tz"])),
+         A(P(-p["ty"], p["tz"]), P(-p["mid"][0], p["mid"][1]), P(-y1, zt)),
+         L(P(-y1, zt), P(-y1, zb)),
+         A(P(-y1, zb), P(-q["mid"][0], -q["mid"][1]), P(-q["ty"], -q["tz"]))]
+    return Part.Wire(e), zt - zb
+
+
 def plan_width(x, l, w, r):
     """Width of a rounded rectangle (l x w, corners r) at X."""
     d = abs(x) - (l / 2 - r)
@@ -216,21 +250,33 @@ x_s = OUT_L / 2 - OUT_R           # extension: full width from here (before the 
 x_arc = HOOD_END - EXT_PLAN_R
 
 
+x_b0 = X_END + 0.05               # the underside leaves the flat bed here, right past the device end
+
+
 def outer_section(x):
+    s, rise = 0.0, 0.0
     if BUILD_EXTENSION and x > x_s:
         w = OUT_W if x <= x_arc else OUT_W - 2 * (EXT_PLAN_R - math.sqrt(max(EXT_PLAN_R ** 2 - (x - x_arc) ** 2, 0)))
-        t = (x - x_s) / (HOOD_END - x_s)
-        rb = 0.6 + (EXT_BOT_R - 0.6) * t ** 1.3
         drop = end_drop(x_far - x, EXT_TIP_R, EXT_TIP_R)
+        rise = drop
+        t = min(max((x - x_b0) / EXT_BLEND, 0), 1)
+        # 0 = flat underside, 1 = mirrored face shape. It starts with a small step right at the
+        # device end (flush with the device's own back), so it is already below the tunnel floor
+        s = 0.0 if t <= 0 else min(1.0, EXT_STEP + (1 - EXT_STEP) * (1 - (1 - t) ** 2))
     else:
         w = plan_width(x, OUT_L, OUT_W, OUT_R)
-        rb = 0.6
         drop = end_drop(x + OUT_L / 2, *END_R) + (0 if BUILD_EXTENSION else end_drop(OUT_L / 2 - x, *END_R))
     top = Z_TOP - drop
     rt = min(SHOULDER_R, w / 2 - 1.0)
-    zc = end_profile(w, top, ARCH_R, rt, 0, Z_BED)["zc"]
-    rb = max(min(rb, zc - Z_BED - 0.3, w / 2 - rt - 0.3), 0)
-    return section(x, w, top, ARCH_R, rt, rb, Z_BED)
+    rs = min(0.6 + (SHOULDER_R - 0.6) * s, w / 2 - 1.0)
+    barch = 1.0 / (s / ARCH_R + (1 - s) / 1e5)
+    bot = Z_BED - EXT_BELOW * s + rise
+    for _ in range(40):                               # keep a bit of straight side between the shoulders
+        wire, side = section2(x, w, top, ARCH_R, rt, bot, barch, rs)
+        if side >= 0.05:
+            return wire
+        bot -= 0.05 - side + 0.01
+    raise ValueError("section at x=%.2f: no room for the shoulders" % x)
 
 
 def inner_section(x):
@@ -240,7 +286,10 @@ def inner_section(x):
 
 
 # ---------------- shell: plate + walls, as lofts of cross-sections ----------------
-body = Part.makeLoft([outer_section(x) for x in xs_between(-OUT_L / 2, x_far)], True, True)
+xs_out = set(xs_between(-OUT_L / 2, x_far))
+if BUILD_EXTENSION:
+    xs_out |= {round(x_b0 + k * EXT_BLEND / 12, 4) for k in range(13)} | {round(x_b0 + 0.05, 4)}
+body = Part.makeLoft([outer_section(x) for x in sorted(xs_out)], True, True)
 room = Part.makeLoft([inner_section(x) for x in xs_between(-IN_L / 2, IN_L / 2)], True, True)   # the device
 cover = body.cut(room)
 outer = prism(OUT_L, OUT_W, OUT_R, Z_BED, Z_HI)       # plan outline (used to trim the hooks)
@@ -324,22 +373,37 @@ for sx in (-1, 1):
     # flexible side tabs under the slots
     tab_zones.append(Part.makeBox(SLOT_L, OUT_W + 2, 10, V(sx * SLOT_X - SLOT_L / 2, -OUT_W / 2 - 1, Z_BED - 1)))
 cover = cover.fuse(hook_band(LIP_IN).common(corner_zones[0].fuse(corner_zones[1:])).common(outer))
-cover = cover.fuse(hook_band(TAB_LIP_IN).common(tab_zones[0].fuse(tab_zones[1:])).common(outer))
+cover = cover.fuse(hook_band(TAB_LIP_IN_ANT).common(tab_zones[0]).common(outer))   # antenna half (-X)
+cover = cover.fuse(hook_band(TAB_LIP_IN).common(tab_zones[1]).common(outer))       # USB half (+X)
 
-# ---------------- tunnel for the adapter, closed all round, open at the far end ----------------
-tun = Part.makeBox(ext_len + 2, HOOD_IN_W, HOOD_CEIL - floor_top, V(X_END - 0.01, ADP_Y - HOOD_IN_W / 2, floor_top))
-tun = tun.makeFillet(TUNNEL_R, [e for e in tun.Edges if e.BoundBox.XLength > 1])
+# ---------------- tunnel for the adapter, closed all round, a stop wall at the far end -----------
+# Fit order: plug the adapter into the device, then put the cover on (it flexes enough for the
+# adapter to slip into the tunnel from inside). The stop keeps the adapter in when the cable is pulled.
+tun = Part.makeBox(X_FACE + STOP_GAP - X_END + 0.01, HOOD_IN_W, HOOD_CEIL - floor_top,
+                   V(X_END - 0.01, ADP_Y - HOOD_IN_W / 2, floor_top))
+tun = tun.makeFillet(TUNNEL_R, [e for e in tun.Edges if e.BoundBox.XLength > 1 and e.BoundBox.ZMin > floor_top + 0.1])
+# (only the top edges: the floor starts level with the underside at the device end, and rounded
+#  floor edges there make the cut fail)
 if BUILD_EXTENSION:
+    v0 = cover.Volume
     cover = cover.cut(tun)
+    if v0 - cover.Volume < 0.5 * tun.common(body).Volume:
+        raise RuntimeError("the tunnel cut failed")
+    hole = Part.makeBox(STOP_T + 2, STOP_W, HOOD_CEIL - floor_top, V(X_FACE + STOP_GAP - 0.01, ADP_Y - STOP_W / 2, floor_top))
+    hole = hole.makeFillet(STOP_R, [e for e in hole.Edges if e.BoundBox.XLength > 1])
+    v0 = cover.Volume
+    cover = cover.cut(hole)
+    if v0 - cover.Volume < 0.5 * hole.common(body).Volume:
+        raise RuntimeError("the stop opening cut failed")
 
 
 def yz_rect(x, grow):
-    y0, y1 = ADP_Y - HOOD_IN_W / 2 - grow, ADP_Y + HOOD_IN_W / 2 + grow
+    y0, y1 = ADP_Y - STOP_W / 2 - grow, ADP_Y + STOP_W / 2 + grow
     z0, z1 = floor_top - grow, HOOD_CEIL + grow
     return Part.makePolygon([V(x, y0, z0), V(x, y1, z0), V(x, y1, z1), V(x, y0, z1), V(x, y0, z0)])
 
 
-if BUILD_EXTENSION and HOOD_ENTRY > 0:   # chamfered entry at the far end, guides the adapter in
+if BUILD_EXTENSION and HOOD_ENTRY > 0:   # chamfer around the opening, guides the USB-C plug in
     cover = cover.cut(Part.makeLoft([yz_rect(HOOD_END - HOOD_ENTRY, 0),
                                      yz_rect(HOOD_END + 0.01, HOOD_ENTRY + 0.01)], True, True))
 cover = cover.removeSplitter()
@@ -348,14 +412,15 @@ cover = cover.removeSplitter()
 bb = cover.optimalBoundingBox()
 print("cover: X %.1f..%.1f  Y %.1f..%.1f  Z %.1f..%.1f" % (bb.XMin, bb.XMax, bb.YMin, bb.YMax, bb.ZMin, bb.ZMax))
 print("original part %.1f x %.1f, corner R %.1f, inside %.1f x %.1f, depth %.1f (+ dome %.1f = %.1f)" % (
-    OUT_L, OUT_W, OUT_R, IN_L, IN_W, COVER_H, DOME_H, TOTAL_H))
+    OUT_L, OUT_W, OUT_R, IN_L, IN_W, COVER_H, DOME_H, COVER_H + DOME_H))
 print("slots: %.1f long, centres at +-%.2f, ends at %.1f / %.1f, %.1f from the ends" % (
     SLOT_L, SLOT_X, SLOT_INN, SLOT_OUT, (OUT_L - SLOT_OUT) / 2))
-print("extended length %.1f (+%.1f), USB-C face %.1f past the cover end" % (
-    HOOD_END + OUT_L / 2, HOOD_END - OUT_L / 2, DEV_L / 2 + ADP_OUT - HOOD_END))
-print("tunnel %.1f x %.1f, floor %.1f, ceiling %.1f thick" % (
-    HOOD_IN_W, HOOD_CEIL - floor_top, floor_top - Z_BED, Z_TOP - HOOD_CEIL))
-if floor_top - Z_BED < 0.8:
+print("extended length %.1f (+%.1f); stop wall %.1f thick, %.1f past the adapter, opening %.1f wide: "
+      "catches %.1f per side" % (HOOD_END + OUT_L / 2, HOOD_END - OUT_L / 2, STOP_T, STOP_GAP, STOP_W, (ADP_W - STOP_W) / 2))
+z_under = Z_BED - EXT_BELOW
+print("tunnel %.1f x %.1f, floor %.1f (%.1f below the walls), ceiling %.1f thick" % (
+    HOOD_IN_W, HOOD_CEIL - floor_top, floor_top - z_under, EXT_BELOW, Z_TOP - HOOD_CEIL))
+if floor_top - z_under < 0.8:
     print("WARNING: tunnel floor thinner than 0.8 mm")
 _p = end_profile(OUT_W, Z_TOP, ARCH_R, SHOULDER_R, 0, Z_BED)
 print("raised ellipse %.1f high, profile 1 - r^%.0f, %.1f thick" % (DOME_H, DOME_N, DOME_SKIN))

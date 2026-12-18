@@ -42,7 +42,7 @@ HOLDER_GAP = 3.0      # minimum space between two holders
 BOARDS = [("SF2 1", "cps1"), ("SF2 2", "cps1"), ("CPS1 3", "cps1"),
           ("Tekken 3 1", "s12"), ("Tekken 3 2", "s12"), ("S12 3", "s12")]
 KIND = {  # thickness, length on the floor, height, holder used at the head and at the tail
-    "cps1": (68.5, 247.0, 320.0, "cps1", "cps1"),
+    "cps1": (68.5, 247.0, 320.0, "cps1", "cps1_short"),
     "s12":  (49.0, 266.4, 224.5, "s12", "s12_io"),   # connector end (VGA, RCA, USB) at the back
 }
 # ------------------------------------------------------------------------
@@ -161,7 +161,8 @@ best = min((p for p in (pack(x) for x in cands) if p),
 print("boards (right to left):")
 for (name, kind), x in zip(BOARDS, best):
     t, ln, h, head, tail = KIND[kind]
-    off = gap[head] - gap["s12"]                 # shorter boards are centred: their head is further back
+    space = HOLD["SPAN"] - gap[head] - gap[tail]  # between the two stops; the board is centred in it
+    off = gap[head] - gap["s12"] + (space - ln) / 2
     add("Boards", name.replace(" ", "_"), Part.makeBox(t, ln, h, V(x - t / 2, -ln - off, 0)))
     for which, hname, (y0, y1, d) in (("head", head, BATTENS["front"]), ("tail", tail, BATTENS["back"])):
         face = y0 if d < 0 else y1

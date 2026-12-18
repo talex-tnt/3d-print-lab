@@ -54,7 +54,7 @@ a.set_title("Side view, CPS1 holder\n(section through one of its two tongues)", 
 a.set_aspect("equal"); a.axis("off")
 
 # 2) and 3) seen from above: the three holders, with the strip and the board end
-for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1"])):
+for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1", "cps1_short"])):
     for k, name in enumerate(names):
         h, seat, ow, ye, q = PARTS[name]
         dx = k * (ow + 25)
@@ -66,11 +66,11 @@ for a, names in ((axs[1], ["s12"]), (axs[2], ["cps1"])):
         tg = [o for n_, t_, g_, o, q_ in HOLDERS if n_ == name][0]
         st = strip6.copy(); st.translate(V(dx + (PITCH / 2 if abs(tg[0]) == PITCH else 0), 0, 0))   # docks under both tongues
         fill_section(a, st, V(0, 0, 1), STRIP_H - 10, ("x", "y"), **dict(PLA, alpha=0.5 if k else 1))
-    a.add_patch(Rectangle((-80, -19.5), 220, 19.5, **CHIP))
-    a.set_xlim(-60, 60); a.set_ylim(-22, 110)
+    a.add_patch(Rectangle((-80, -19.5), 260, 19.5, **CHIP))
+    a.set_xlim(-60, 60 if len(names) == 1 else 170); a.set_ylim(-22, 110)
     a.set_aspect("equal"); a.axis("off")
 axs[1].set_title("From above: System 12 holder\n(tongues in two neighbouring docks)", fontsize=10)
-axs[2].set_title("From above: CPS1 holder\n(tongues 50 mm apart, one dock free between)", fontsize=10)
+axs[2].set_title("From above: CPS1 holder and the short one (4 mm closer)\n(tongues 50 mm apart, one dock free between)", fontsize=10)
 
 # 4) s12_io seen from the board: section through the stop plate, with the case opening (dashed)
 a = axs[3]

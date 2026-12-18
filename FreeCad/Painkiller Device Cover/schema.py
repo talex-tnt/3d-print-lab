@@ -109,8 +109,8 @@ note(ax, (DOME_BASE[0] / 2 * 0.71, DOME_BASE[1] / 2 * 0.71), (27, 22),
 note(ax, (-OUT_L / 2 + 1.0, OUT_W / 2 - 1.0), (-OUT_L / 2 - 14, OUT_W / 2 + 11), "faccia ad arco R %.0f,\nspalle R %.1f" % (ARCH_R, SHOULDER_R), EST, ha="right")
 # extension
 note(ax, (HOOD_END - EXT_PLAN_R * 0.3, yT - EXT_PLAN_R * 0.3), (HOOD_END + 3, yT + 5), "R %.0f" % EXT_PLAN_R, DER)
-ax.plot([HOOD_END] * 2, [-HOOD_IN_W / 2, HOOD_IN_W / 2], color=EST, lw=4, alpha=0.6)
-note(ax, (HOOD_END, 0), (HOOD_END + 3, 9), "ingresso\nadattatore\n%.1f" % HOOD_IN_W, EST)
+ax.plot([HOOD_END] * 2, [-STOP_W / 2, STOP_W / 2], color=EST, lw=4, alpha=0.6)
+note(ax, (HOOD_END, 0), (HOOD_END + 3, 9), "battuta: apertura\nspina USB-C %.1f\n(adattatore %.1f)" % (STOP_W, ADP_W), EST)
 ax.text(xR + 1, -4, "allungamento\n(pieno)", fontsize=9, color=DER)
 ax.set_title("Vista dal lato dei tasti", fontsize=13, loc="left")
 ax.set_aspect("equal"); ax.set_xlim(xL - 30, HOOD_END + 18); ax.set_ylim(yB - 23, yT + 14); ax.axis("off")
@@ -126,13 +126,16 @@ ax.add_patch(plt.Rectangle((-DEV_L / 2, -9), DEV_L, 9, fc="#eeeeee", ec="#aaa", 
 ax.text(-10, -5, "dispositivo", fontsize=9, color="#888", ha="center")
 vdim(ax, 0, Z_TOP, -30, -30, -26, "piastra %.1f" % PLATE, EST)
 vdim(ax, Z_BED, Z_TOP, -OUT_L / 2 + 8, -OUT_L / 2 + 8, -OUT_L / 2 - 4, "%.1f\nal centro" % COVER_H, MEAS, left=True)
-vdim(ax, Z_BED, Z_TOP + DOME_H, -BRIDGE_W / 2, -BRIDGE_W / 2, -OUT_L / 2 - 14, "%.1f\ncon\ncupola" % TOTAL_H, MEAS, left=True)
+vdim(ax, Z_BED, Z_TOP + DOME_H, -BRIDGE_W / 2, -BRIDGE_W / 2, -OUT_L / 2 - 14,
+     "%.1f\ncon\ncupola\n(orig. %.1f)" % (TOTAL_H - DOME_LOWER, TOTAL_H), EST, left=True)
 vdim(ax, HOOD_CEIL, floor_top, HOOD_END - 6, HOOD_END - 6, HOOD_END + 3, "tunnel %.1f" % (HOOD_CEIL - floor_top), EST)
-vdim(ax, Z_BED, floor_top, HOOD_END - 3, HOOD_END - 3, HOOD_END + 3, "fondo %.1f" % (floor_top - Z_BED), DER)
+vdim(ax, Z_BED - EXT_BELOW, floor_top, HOOD_END - 6, HOOD_END - 6, HOOD_END + 3, "fondo %.1f" % (floor_top - Z_BED + EXT_BELOW), DER)
+vdim(ax, Z_BED - EXT_BELOW, Z_BED, OUT_L / 2 + EXT_BLEND + 2, OUT_L / 2 + EXT_BLEND + 2, OUT_L / 2 + 2,
+     "%.1f sotto\nle pareti" % EXT_BELOW, EST, left=True)
 vdim(ax, HOOD_CEIL, Z_TOP, HOOD_END - 3, HOOD_END - 3, HOOD_END + 3, "%.1f" % (Z_TOP - HOOD_CEIL), DER)
 vdim(ax, ADP_TOP, 0, DEV_L / 2 + 2, DEV_L / 2 + 2, DEV_L / 2 - 3, "%.1f" % -ADP_TOP, EST, left=True)
 ax.set_title("Sezione lungo il centro: il tunnel dell'adattatore (al centro si taglia nell'apertura dei tasti)", fontsize=13, loc="left")
-ax.set_aspect("equal"); ax.set_xlim(-OUT_L / 2 - 30, HOOD_END + 18); ax.set_ylim(Z_BED - 3, Z_TOP + DOME_H + 3)
+ax.set_aspect("equal"); ax.set_xlim(-OUT_L / 2 - 30, HOOD_END + 18); ax.set_ylim(Z_BED - EXT_BELOW - 3, Z_TOP + DOME_H + 3)
 ax.axis("off")
 
 # ======================= 3. sezione trasversale sulle feritoie =======================
@@ -156,15 +159,16 @@ ax.set_aspect("equal"); ax.set_xlim(-yo - 18, yo + 14); ax.set_ylim(Z_BED - 6, Z
 
 # ======================= 4. sezione trasversale dell'allungamento =======================
 ax = fig.add_axes([0.66, 0.10, 0.32, 0.40])
-xs = HOOD_END - 2.5
+xs = HOOD_END - 8.0
 draw_section(ax, cover.slice(V(1, 0, 0), xs), lambda v: (v.y, v.z))
 ax.add_patch(plt.Rectangle((ADP_Y - ADP_W / 2, ADP_TOP - ADP_T), ADP_W, ADP_T, fc="#bbbbbb", ec="#777", ls="--", alpha=0.6))
-hdim(ax, -HOOD_IN_W / 2, HOOD_IN_W / 2, floor_top, floor_top, Z_BED - 3, "tunnel %.1f (adattatore %.1f)" % (HOOD_IN_W, ADP_W),
+hdim(ax, -HOOD_IN_W / 2, HOOD_IN_W / 2, floor_top, floor_top, Z_BED - EXT_BELOW - 3, "tunnel %.1f (adattatore %.1f)" % (HOOD_IN_W, ADP_W),
      EST, tdy=-0.6)
 vdim(ax, floor_top, HOOD_CEIL, HOOD_IN_W / 2, HOOD_IN_W / 2, HOOD_IN_W / 2 + 3, "%.1f (adatt. %.1f)" % (HOOD_CEIL - floor_top, ADP_T), EST)
-note(ax, (-yo + EXT_BOT_R * 0.3, Z_BED + EXT_BOT_R * 0.3), (-yo - 1, Z_BED - 4), "R %.0f sotto: quasi tondo" % EXT_BOT_R, DER, ha="left")
-ax.set_title("Sezione di traverso dell'allungamento, vicino alla punta", fontsize=13, loc="left")
-ax.set_aspect("equal"); ax.set_xlim(-yo - 14, yo + 14); ax.set_ylim(Z_BED - 8, Z_TOP + 6); ax.axis("off")
+note(ax, (-yo * 0.5, Z_BED - EXT_BELOW + 0.6), (-yo - 1, Z_BED - EXT_BELOW - 7.5),
+     "sotto: stesso arco e spalle della faccia,\nspecchiati (%.1f sotto le pareti)" % EXT_BELOW, DER, ha="left")
+ax.set_title("Sezione di traverso dell'allungamento", fontsize=13, loc="left")
+ax.set_aspect("equal"); ax.set_xlim(-yo - 14, yo + 14); ax.set_ylim(Z_BED - EXT_BELOW - 9, Z_TOP + 6); ax.axis("off")
 
 # legend
 fig.text(0.03, 0.025, "VERDE = misurato da te col calibro (foto in new/)     ARANCIONE = stimato da me dalle foto, da verificare"

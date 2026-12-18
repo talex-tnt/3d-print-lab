@@ -44,6 +44,8 @@ BATTEN_STEPS = 14     # pockets between the front and the back batten
 END_PLAY  = 1.0       # play at each end of the board, between the board and the stop
 S12_LEN   = 266.4     # System 12 case, length on the floor (printables/namco_system_12_case_4p_re.3mf: 266.4 x 224.5 x 49)
 CPS1_LEN  = 247.0     # CPS1 plexi case, length on the floor
+CPS1_SHORT = 4.0      # cps1_short: stop this much closer to the strip. Two cps1 holders pushed the battens
+                      # apart (the real board is longer than CPS1_LEN), so one end gets the short one.
 
 _sad = {"__file__": os.path.join(HERE, "batten_saddle.py")}
 exec(open(os.path.join(HERE, "batten_saddle.py")).read().split("X0 = ")[0], _sad)
@@ -61,7 +63,8 @@ TWO_WIDE = (-PITCH, PITCH)            # one dock left free in between: board cen
 HOLDERS = [
     ("s12",        49.0, G_HEAD, TWO_ADJ, 3),                                   # Tekken 3, System 12 case 266.4 x 224.5 x 49: plain end
     ("s12_io",     49.0, G_HEAD, TWO_ADJ, 3),                                   # System 12, end with the VGA / RCA / USB opening
-    ("cps1",       68.5, (SPAN - CPS1_LEN) / 2 - END_PLAY, TWO_WIDE, 6),        # Street Fighter II, CPS1 plexi case, 68.5 between the plates
+    ("cps1",       68.5, (SPAN - CPS1_LEN) / 2 - END_PLAY, TWO_WIDE, 3),        # Street Fighter II, CPS1 plexi case, 68.5 between the plates
+    ("cps1_short", 68.5, (SPAN - CPS1_LEN) / 2 - END_PLAY - CPS1_SHORT, TWO_WIDE, 3),   # other end: 4 mm more room
 # CPS1 feet: 77.5 mm across the plates with the feet, less than 1 cm from the corners: below and above
 # the part the holder grips (44..219 mm above the floor), so no notch is needed.
 ]
