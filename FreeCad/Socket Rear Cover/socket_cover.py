@@ -1,11 +1,26 @@
-# Rear cover for a round panel-mount mains socket (flange Ø102 on the front of an 18 mm wooden panel).
-# The socket body (Ø76) sits in an Ø80 hole in the wood; its terminals and the switch stick out of
-# the back of the panel. The cover is a closed cup over them, screwed to the back of the panel with
-# 4 wood screws. The three-core mains cable comes out of the top through an M16 cable gland.
+# Rear cover for a round panel-mount mains socket with a switch (flange Ø102 on the front of an
+# 18 mm wooden panel, body Ø76 in an Ø80 hole, terminals and switch sticking out of the back).
+# The cover is a closed tube that goes through the hole in the panel together with the socket body.
+# A thin lip at its front end is clamped between the flange and the wood, inside the circle of the
+# flange screws: no holes, no screws of its own, and it can be turned to any angle.
+# The tube fills the hole, so in the hole the cable can only run inside it. A slot as wide as the
+# cable runs the whole length of the tube, from the lip to the back end, so the tube slides onto
+# a cable that already goes through the hole, with the plug inside the cabinet and the socket
+# still outside. The cable comes out of the slot just behind the panel, where a zip tie through
+# two slots beside it holds the cable against the wall and takes the pull off the solder joints.
+# Behind the cable the slot is closed from inside by a thin flexible STRIP, wider than the slot. It
+# runs in two guides inside the tube, one on each side of the slot, that follow the wall and the
+# rounded back end. A thin fin at its cable end sticks out through the slot, to grip it from outside.
+# The strip goes in last, from outside: fin end first through a thin slit in the back end, where the
+# slot goes on through the dome so that the fin can follow. The guides stop a little before the
+# slit: in that free stretch the strip settles in, then the fin pulls it along the guides, round the
+# curve and down to the cable. The fin also sets the opening round the cable.
+# In the x-z plane (y = 0) the guides follow the inside of the wall at fixed offsets ("bands").
 #
 #   "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" socket_cover.py
 #
-# Coordinates (mm): Z = out of the back of the panel (0 = back face of the wood), axis = socket axis.
+# Coordinates (mm): Z = towards the back (0 = front face of the panel), axis = socket axis.
+# The slot faces +X.
 import math
 import os
 import FreeCAD as App
@@ -15,80 +30,207 @@ import MeshPart
 V = App.Vector
 
 # ---------------- PARAMETERS ----------------
-PANEL_T  = 17.0                 # panel thickness (measured 17-18: the thinner one leaves more room behind)
+PANEL_T  = 18.0                 # panel thickness (measured 17-18: the cable exit must clear the thicker)
 HOLE_D   = 80.0                 # hole in the panel (measured)
 BODY_D   = 76.0                 # socket body (measured)
 REACH    = 60.0                 # highest component, from the back of the flange (measured)
-AIR      = 12.0                 # room above the highest component (the gland's nut sits there too)
-IN_D     = 86.0                 # inside of the cup
-T        = 3.0                  # wall
-TOP_T    = 5.0                  # top, where the gland goes
-BASE_T   = 5.0                  # ring screwed to the panel
-BASE_D   = 120.0                # outside of the ring
-GLAND_D  = 16.5                 # M16 x 1.5 cable gland (cable Ø9: range 5-10 mm)
-SCREWS   = 4
-SCREW_R  = 52.0                 # radius of the screw circle
-SCREW_D  = 4.0                  # wood screws 3.5 x 16
-HEAD_D   = 7.5                  # countersunk head
-SEAT_D   = 10.0                 # room for the screwdriver above the head
-SCREW_A  = 45.0                 # angle of the first screw from the X axis
-R_OUT    = 3.0                  # rounding of the outer top edge
+FLANGE_D = 102.0                # flange (measured)
+SCREW_C  = 90.0                 # circle of the flange screws (from the measured 60 mm between holes)
+SCREW_H  = 3.5                  # flange screw holes (measured)
+AIR      = 10.0                 # room behind the highest component
+CLR      = 0.3                  # play on the radius, against the body and against the hole
+LIP_T    = 1.2                  # lip under the flange: the flange stands this much off the wood
+LIP_D    = 85.0                 # stays inside the flange screws (Ø90 - 3.5 = 86.5)
+TOP_T    = 2.0                  # closed back end, at the centre
+DOME_H   = 10.0                 # extra length for the rounded back end
+R_DOME   = 20.0                 # rounding of the back end, outside (inside: minus the wall)
+CABLE_D  = 9.0                  # three-core mains cable (measured)
+SLOT_W   = 9.6                  # slot for the cable
+EXIT_GAP = 2.5                  # between the back of the panel and the cable, at the zip tie
+TIE      = (5.5, 2.0)           # zip tie slots beside the exit: along Z, across (ties up to 4.8 x 1.3)
+STRIP_T  = 0.6                  # flexible strip over the slot, inside (like the JAMMA shims)
+STRIP_W  = 14.0                 #   its width: laps 2.2 mm over each side of the slot
+CH_T     = 1.0                  # channel of the guides: room for the strip, thickness (generous)
+CH_W     = 15.0                 #   and width (0.5 mm of play on each side)
+CH_OFF   = 0.8                  #   distance in from the inside of the wall (it curves away at the sides)
+GUIDE_W  = 8.8                  # guides reach out to this distance from the slot axis
+LIP_IN   = 0.8                  # inner lip of the guides, beyond the channel
+TAB      = 6.0                  # strip: length out of the slit, with the fin down on the cable
+FIN      = (2.0, 6.0, 5.0)      #   fin at the cable end: thickness along the strip, width, how far it
+                                #   stands out of the tube (to grip it)
+FREE     = 3.0                  # stretch without guides before the slit, where the strip goes in
+SLOT_X0  = 22.0                 # the slot goes on through the back end from here, for the fin
 
 # ---------------- derived ----------------
-BEHIND = REACH - PANEL_T        # how far the components stick out of the back of the panel
-H_IN = BEHIND + AIR
-H = H_IN + TOP_T
-RO = IN_D / 2 + T
-SKIRT = BASE_D / 2 - RO         # the ring is carried by a 45° skirt: no supports, printed top down
+RI = BODY_D / 2 + CLR
+RO = HOLE_D / 2 - CLR
+Z_FL = -LIP_T                               # back face of the flange
+Z_IN = Z_FL + REACH + AIR + DOME_H          # inside of the back end, at the centre
+Z_BACK = Z_IN + TOP_T
+EXIT_Z = PANEL_T + EXIT_GAP + SLOT_W / 2    # cable axis at the zip tie
+TIE_Y = SLOT_W / 2 + 1.5 + TIE[1] / 2       # tie slots, either side of the cable slot
 
 
-def cyl(r, z0, z1, x=0.0, y=0.0):
-    return Part.makeCylinder(r, z1 - z0, V(x, y, z0))
+def cyl(r, z0, z1):
+    return Part.makeCylinder(r, z1 - z0, V(0, 0, z0))
 
 
-def cone(r0, r1, z0, z1):
-    return Part.makeCone(r0, r1, z1 - z0, V(0, 0, z0))
+def box(x0, x1, y0, y1, z0, z1):
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
+
+
+def rounded(r, z0, z1, rr):
+    c = cyl(r, z0, z1)
+    return c.makeFillet(rr, [e for e in c.Edges if abs(e.BoundBox.ZMin - z1) < 1e-3])
+
+
+def shell():
+    return rounded(RO, Z_FL, Z_BACK, R_DOME).cut(rounded(RI, Z_FL - 1, Z_IN, R_DOME - (RO - RI)))
 
 
 def build():
-    c = cyl(RO, 0, H)
-    c = c.makeFillet(R_OUT, [e for e in c.Edges if abs(e.BoundBox.ZMin - H) < 1e-3])
-    c = c.fuse(cyl(BASE_D / 2, 0, BASE_T)).fuse(cone(BASE_D / 2, RO, BASE_T, BASE_T + SKIRT))
-    c = c.cut(cyl(IN_D / 2, -1, H_IN))
-    c = c.cut(cyl(GLAND_D / 2, H_IN - 1, H + 1))
-    for i in range(SCREWS):
-        a = math.radians(SCREW_A + i * 360 / SCREWS)
-        x, y = SCREW_R * math.cos(a), SCREW_R * math.sin(a)
-        c = c.cut(cyl(SCREW_D / 2, -1, BASE_T + 1, x, y))
-        sink = Part.makeCone(SCREW_D / 2, HEAD_D / 2, (HEAD_D - SCREW_D) / 2, V(x, y, BASE_T - (HEAD_D - SCREW_D) / 2))
-        c = c.cut(sink).cut(cyl(SEAT_D / 2, BASE_T, H, x, y))
+    c = shell().fuse(cyl(LIP_D / 2, Z_FL, 0).cut(cyl(RI, Z_FL - 1, 1)))
+    # slot: the whole length, from the lip to the back end
+    c = c.cut(box(RI - 6, LIP_D / 2 + 1, -SLOT_W / 2, SLOT_W / 2, Z_FL - 1, Z_BACK + 1))
+    c = c.cut(box(SLOT_X0, RI, -SLOT_W / 2, SLOT_W / 2, CZI, Z_BACK + 1))      # on through the dome
+    c = add_guides(c)
+    for y in (-TIE_Y, TIE_Y):
+        c = c.cut(box(RI - 3, RO + 1, y - TIE[1] / 2, y + TIE[1] / 2, EXIT_Z - TIE[0] / 2, EXIT_Z + TIE[0] / 2))
     return c.removeSplitter()
 
 
+RI_R = R_DOME - (RO - RI)                   # inside rounding of the back end
+CXI, CZI = RI - RI_R, Z_IN - RI_R           # its centre in the x-z plane
+A_END = math.acos((RI - 6 - 1 - CXI) / RI_R)   # guides end where the slot through the back end ends
+Z_STRIP = EXIT_Z + CABLE_D / 2 + 0.3        # the strip rests on the cable
+SLIT = 14.0                                 # length of the slit through the back end, along the tangent
+
+
+def band(d0, d1, z0, y0, y1, tangent=0.0, a_end=None):
+    """Region between offsets d0 and d1 in from the inside of the wall, from z0 up the straight part
+    and round the back end to a_end (A_END), then straight on along the tangent; extruded from y0 to y1."""
+    a_end = A_END if a_end is None else a_end
+    def pt(d, a):
+        return V(CXI + (RI_R - d) * math.cos(a), 0, CZI + (RI_R - d) * math.sin(a))
+    tdir = V(-math.sin(a_end), 0, math.cos(a_end))
+    edges = []
+    for d, rev in ((d0, False), (d1, True)):
+        e = [Part.LineSegment(V(RI - d, 0, z0), V(RI - d, 0, CZI)).toShape(),
+             Part.Arc(pt(d, 0), pt(d, a_end / 2), pt(d, a_end)).toShape()]
+        if tangent:
+            e.append(Part.LineSegment(pt(d, a_end), pt(d, a_end) + tdir * tangent).toShape())
+        edges.append(e)
+    end0 = edges[0][-1].Vertexes[-1].Point
+    end1 = edges[1][-1].Vertexes[-1].Point
+    w = Part.Wire(Part.__sortEdges__(edges[0] + edges[1] + [
+        Part.LineSegment(V(RI - d0, 0, z0), V(RI - d1, 0, z0)).toShape(),
+        Part.LineSegment(end0, end1).toShape()]))
+    f = Part.Face(w)
+    f.translate(V(0, y0, 0))
+    return f.extrude(V(0, y1 - y0, 0))
+
+
+def add_guides(c):
+    z0 = Z_STRIP + 0.5
+    a_g = A_END - FREE / (RI_R - CH_OFF - CH_T / 2)          # the guides stop FREE mm before the slit
+    for sgn in (-1, 1):
+        y0, y1 = sorted((sgn * SLOT_W / 2, sgn * GUIDE_W))
+        c = c.fuse(band(-0.6, CH_OFF + CH_T + LIP_IN, z0, y0, y1, a_end=a_g).common(rounded(RO, Z_FL, Z_BACK, R_DOME)))
+    c = c.cut(band(CH_OFF, CH_OFF + CH_T, z0 - 1, -CH_W / 2, CH_W / 2, SLIT))
+    return c
+
+
+def strip_installed():
+    return band(CH_OFF + (CH_T - STRIP_T) / 2, CH_OFF + (CH_T + STRIP_T) / 2, Z_STRIP,
+                -STRIP_W / 2, STRIP_W / 2, SLIT + TAB)
+
+
+def strip_length():
+    r = RI_R - CH_OFF - CH_T / 2
+    return (CZI - Z_STRIP) + r * A_END + SLIT + TAB
+
+
+def fin_h():
+    """Fin height above the strip: through the channel play and the wall, then FIN[2] outside."""
+    return (CH_OFF + (CH_T - STRIP_T) / 2) + (RO - RI) + FIN[2]
+
+
+def build_strip():
+    """Printed flat, the fin up. X = along the strip from the cable end, Z = towards the wall."""
+    L = strip_length()
+    s = box(0, L, -STRIP_W / 2, STRIP_W / 2, 0, STRIP_T)
+    s = s.makeFillet(2.0, [e for e in s.Edges if e.BoundBox.ZLength > STRIP_T - 0.01 and e.BoundBox.XMin > L - 0.01])
+    k = box(0.5, 0.5 + FIN[0], -FIN[1] / 2, FIN[1] / 2, STRIP_T - 0.01, STRIP_T + fin_h())
+    k = k.makeFillet(0.8, [e for e in k.Edges if e.BoundBox.ZMax > STRIP_T + fin_h() - 0.01
+                           and e.BoundBox.ZMin > STRIP_T + fin_h() - 0.01])
+    return s.fuse(k).removeSplitter()
+
+
+def path_at(u):
+    """Middle of the strip at u mm along its path from Z_STRIP: point, tangent, normal (outwards)."""
+    r = RI_R - CH_OFF - CH_T / 2
+    L1, L2 = CZI - Z_STRIP, r * A_END
+    if u <= L1:
+        return V(RI - CH_OFF - CH_T / 2, 0, Z_STRIP + u), V(0, 0, 1), V(1, 0, 0)
+    if u <= L1 + L2:
+        a = (u - L1) / r
+        return (V(CXI + r * math.cos(a), 0, CZI + r * math.sin(a)), V(-math.sin(a), 0, math.cos(a)),
+                V(math.cos(a), 0, math.sin(a)))
+    a = A_END
+    t, n = V(-math.sin(a), 0, math.cos(a)), V(math.cos(a), 0, math.sin(a))
+    return V(CXI + r * math.cos(a), 0, CZI + r * math.sin(a)) + t * (u - L1 - L2), t, n
+
+
+def fin_at(u):
+    """The fin with its front face u mm along the path (0.5 when the strip rests on the cable)."""
+    p, t, n = path_at(u)
+    g = box(0, FIN[0], -FIN[1] / 2, FIN[1] / 2, STRIP_T / 2 - 0.01, STRIP_T / 2 + fin_h())
+    m = App.Matrix(t.x, 0, n.x, p.x, t.y, -1, n.y, p.y, t.z, 0, n.z, p.z, 0, 0, 0, 1)
+    return g.transformGeometry(m)
+
+
+def fin_installed():
+    return fin_at(0.5)
+
+
 cover = build()
+strip = build_strip()
 
 
 def printed():
-    """Top on the bed."""
+    """Lip on the bed. The flat part of the rounded back end needs supports inside, from the plate."""
     s = cover.copy()
-    s.rotate(V(0, 0, 0), V(1, 0, 0), 180)
-    s.translate(V(0, 0, H))
+    s.translate(V(0, 0, -Z_FL))
     return s
 
 
 def main():
     b = cover.BoundBox
-    print("cover: valid %s, solids %d, %.1f x %.1f x %.1f, inside height %.1f"
-          % (cover.isValid(), len(cover.Solids), b.XLength, b.YLength, b.ZLength, H_IN))
-    print("ring on the wood beyond the hole: %.1f mm" % ((IN_D - HOLE_D) / 2))
-    print("screw holes from the outer edge: %.1f mm, from the wall: %.1f mm"
-          % (BASE_D / 2 - SCREW_R, SCREW_R - RO))
-    m = MeshPart.meshFromShape(Shape=printed(), LinearDeflection=0.02, AngularDeflection=0.15, Relative=False)
-    m.write(os.path.join(HERE, "socket_cover.stl"))
-    b = m.BoundBox
-    print("STL: %.1f x %.1f x %.1f, watertight %s" % (b.XLength, b.YLength, b.ZLength, m.isSolid()))
+    print("cover: valid %s, solids %d, %.1f x %.1f x %.1f" % (cover.isValid(), len(cover.Solids),
+                                                              b.XLength, b.YLength, b.ZLength))
+    print("tube wall %.1f, lip %.1f wide, lip to screw holes %.2f mm"
+          % (RO - RI, LIP_D / 2 - RO, (SCREW_C - SCREW_H - LIP_D) / 2))
+    rr = R_DOME - (RO - RI)
+    print("inside: rounding starts %.1f mm behind the highest component, at the wall"
+          % (Z_IN - rr - (Z_FL + REACH)))
+    print("behind the panel: %.1f mm; cable (zip tie) %.1f mm behind the panel"
+          % (Z_BACK - PANEL_T, EXIT_Z - PANEL_T))
+    si = strip_installed().fuse(fin_installed())
+    r = RI_R - CH_OFF - CH_T / 2
+    path = (CZI - Z_STRIP) + r * A_END + SLIT
+    worst = max(fin_at(u).common(cover).Volume for u in [0.5 + k for k in range(0, int(path), 1)])
+    print("fin sliding from the slit down to the cable: worst overlap with the cover %.3f mm3" % worst)
+    print("strip: %.0f x %.0f x %.1f mm; installed, overlap with the cover: %.3f mm3"
+          % (strip_length(), STRIP_W, STRIP_T, si.common(cover).Volume))
+    print("guides reach %.1f mm in from the wall" % (CH_OFF + CH_T + LIP_IN))
+    for n, sh in (("socket_cover", printed()), ("socket_cover_strip", strip)):
+        m = MeshPart.meshFromShape(Shape=sh, LinearDeflection=0.02, AngularDeflection=0.15, Relative=False)
+        m.write(os.path.join(HERE, n + ".stl"))
+        b = m.BoundBox
+        print("%s.stl: %.1f x %.1f x %.1f, watertight %s" % (n, b.XLength, b.YLength, b.ZLength, m.isSolid()))
     doc = App.newDocument("SocketCover")
     doc.addObject("Part::Feature", "Cover").Shape = cover
+    doc.addObject("Part::Feature", "Strip").Shape = strip_installed().fuse(fin_installed())
     doc.recompute()
     doc.saveAs(os.path.join(HERE, "socket_cover.FCStd"))
 

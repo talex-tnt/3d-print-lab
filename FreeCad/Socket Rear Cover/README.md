@@ -1,40 +1,70 @@
 # Socket Rear Cover
 
-A closed cup that covers the back of a round panel-mount mains socket with a switch. The socket's flange (Ø102) sits on the front of an 18 mm wooden panel, and its body (Ø76) sits in an Ø80 hole. The cover is screwed to the back of the panel and keeps fingers off the terminals. The three-core mains cable (Ø9) comes out of the top through an M16 cable gland.
+A closed tube that covers the back of a round panel-mount mains socket with a switch, so fingers can't reach the soldered terminals. The socket's flange (Ø102) is screwed to the front of an 18 mm wooden panel, and its body (Ø76) sits in an Ø80 hole.
+
+The tube goes through the hole together with the socket body. A thin lip at its front end is clamped between the flange and the wood. The lip stays inside the circle of the flange screws, so the cover has no holes or screws of its own and can be turned to any angle.
+
+The tube fills the hole, so in the hole the cable can only run inside it. A slot as wide as the cable (Ø9) runs the whole length of the tube, open at both ends. The tube slides into the hole over a cable that already goes through it, with the plug inside the cabinet and the socket still outside. The cable comes out of the slot just behind the panel.
 
 **Status: proposal, not printed yet.**
 
 ![Overview](overview.png)
 
-- **Size:** Ø120 × 60 mm. Inside it is Ø86 × 55 mm, which leaves 12 mm of air above the highest component (43 mm out of the panel).
-- **Fixing:** 4 countersunk wood screws, 3.5 × 16 mm, on a Ø104 circle. The ring is 5 mm thick, so the screws go 11 mm into the wood and stay inside the panel.
-- **Cable:** an M16 × 1.5 gland (cable range 5–10 mm) in an Ø16.5 hole, with its nut on the inside. The gland takes the pull, so the fastons don't.
+- **Size:** Ø85 (lip) / Ø79.4 (tube) × 82 mm, of which 63 mm stand out of the back of the panel. Inside it is Ø76.6, with 10 mm of air behind the highest component before the rounding starts.
+- **Back end:** rounded like an upturned dome (R20 outside), not square. It adds 10 mm to the length.
+- **Tube wall:** 1.4 mm, the room between the socket body (Ø76) and the hole (Ø80), with 0.3 mm of play on each side.
+- **Lip:** Ø85 × 1.2 mm. It is 0.75 mm from the flange screws (Ø3.5 on a Ø90 circle). The flange stands 1.2 mm off the wood.
+- **Slot:** 9.6 mm wide. In the hole and under the flange it is hidden. Behind the panel, from the cable to the back end, the **strip** closes it from inside. The slot also goes on across the back end, up to 22 mm from the centre (`SLOT_X0`), so the fin can pass.
+- **Strip** (`socket_cover_strip.stl`, orange): a flexible strip, 0.6 × 14 × 66 mm, like the shims of the JAMMA housing. It runs in two **guides** inside the tube, one on each side of the slot, which follow the wall and the rounded back end. The channel is 1.0 × 15 mm, so the strip slides easily. It is wider than the slot, so it can't come out sideways. It goes in from inside, before the socket: tail first round the back end and out of a thin slit there, until the fin drops into the slot. Then the fin pulls it along the guides towards the panel. The tab at the other end stays in the slit.
+- **Fin:** at the cable end of the strip, a thin fin (2 × 6 mm) sticks out 5 mm through the slot, so it is easy to grip. From outside it slides the strip along the slot, to close the gap round the cable. The guides stop 3 mm before the slit in the back end (`FREE`): in that stretch the fin drops into the slot when the strip goes in.
+- **Strain relief:** a zip tie (up to 4.8 mm wide) goes through the two small slots beside the cable slot, 7.3 mm behind the panel, and round the cable inside. A pull on the cable doesn't reach the solder joints.
+
+## Installation
+
+![Installation](installation.png)
+
+1. Solder the cable to the socket and fit the plug. Put heat-shrink tubing over every solder joint. Pass the plug and the cable through the hole into the cabinet. The socket stays outside.
+2. Slide the cover into the hole from the front, with the cable in the slot. Turn the slot where you like. The lip rests on the wood, and the cable sits in the slot just behind the panel.
+3. From the front, through the open cover, push the strip in, tail first, fin towards the wall. Its tail follows the back end round and comes out of the slit, until the fin drops into the slot in the 3 mm where there are no guides.
+4. From outside, pull the fin towards the panel: the strip slides into the guides. Stop with the fin against the cable.
+5. Push the socket into the cover and screw the flange to the panel: it clamps the lip.
+6. Put the zip tie through the two small slots, round the cable, and tighten it. The fin can still slide the strip from outside.
+
+To remove it, do the same backwards. Nothing needs unsoldering.
+
+`install_animation.html` shows the same steps as a 3D animation (three.js): open it in a browser, drag to turn the view.
 
 ## Measured
 
 | What | Parameter | Value |
 |---|---|---|
-| Panel thickness | `PANEL_T` | 17 mm (measured 17–18; the thinner value is the safe one) |
+| Panel thickness | `PANEL_T` | 18 mm (measured 17–18; the cable exit must clear the thicker value) |
 | Hole in the panel | `HOLE_D` | 80 mm |
 | Socket body | `BODY_D` | 76 mm |
+| Flange | `FLANGE_D` | 102 mm |
+| Flange screws: 4 holes Ø3.5, 60 mm apart edge to edge between neighbours | `SCREW_C`, `SCREW_H` | Ø90 circle |
 | Highest component, from the back of the flange | `REACH` | 60 mm |
-| Cable | `GLAND_D` | Ø9, M16 gland |
+| Cable | `CABLE_D` | Ø9 (slot `SLOT_W` 9.6) |
 
 ## Printing (Bambu Lab A1 mini)
 
-`socket_cover.stl` is exported top down, which is how it prints. The ring is carried by a 45° skirt, so it needs no supports.
+`socket_cover.stl` is exported as it prints: the lip on the bed, the rounded back end on top. The flat middle of the back end (about Ø40) needs supports **on build plate only**, inside the tube. They don't touch the outside.
 
-Use PETG or ASA, or better a flame-retardant (V-0) filament. Don't use PLA. Print 0.2 mm layers with 4 walls and at least 30 % infill.
+Keep the supports out of the guides: their channel is only 1 mm, and supports in it can't be removed. Paint a support blocker over the guides (inside, on both sides of the slot, up to the back end), or check in the preview that the tree supports don't reach them.
+
+`socket_cover_strip.stl` prints flat, the fin up, without supports, in PETG (flexible enough at 0.6 mm). If it slides too freely or too hard, change `CH_T` and `CH_W` (the channel) or `STRIP_T` and `STRIP_W` (the strip).
+
+Use PETG or ASA, or better a flame-retardant (V-0) filament. Don't use PLA. Print 0.2 mm layers. Set the wall count so that the 1.4 mm wall is printed solid (3 walls with a 0.4 nozzle).
 
 ## Fitting
 
-**Unplug the socket from the mains first.** Thread the cable through the gland and the cover before connecting it to the socket. Before closing the cover, check that the earth wire (yellow-green) is tight. Tighten the gland last.
+**Unplug the socket from the mains first.** Leave the earth wire (yellow-green) a little longer than the other two, so it is the last one to come off if the cable is torn out. Before closing the cover, check that the earth wire is tight.
 
 The cover protects against accidental contact only. It is not a certified enclosure.
 
 ## Files
 
-`socket_cover.py` generates `socket_cover.stl` and `socket_cover.FCStd`, and `render.py` makes the image. All dimensions are parameters at the top of `socket_cover.py`.
+`socket_cover.py` generates `socket_cover.stl`, `socket_cover_strip.stl` and `socket_cover.FCStd`, and `render.py` makes the images. All dimensions are parameters at the top of `socket_cover.py`.
 
 ```bash
 "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" socket_cover.py

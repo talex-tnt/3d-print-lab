@@ -1,6 +1,6 @@
 # Preview images, on a dummy panel and socket:
 #   "/Applications/FreeCAD 1.1.0.app/Contents/Resources/bin/freecadcmd" render.py
-# Model Z (out of the panel) is drawn upwards.
+# Model Z (towards the back of the panel) is drawn upwards.
 import math
 import os
 import matplotlib
@@ -58,7 +58,6 @@ def render(items, az, el, ax, title, size=(900, 1000)):
 
 
 def up(s):
-    """Model Z (out of the panel) becomes Y (up on the image)."""
     s = s.copy()
     s.rotate(V(0, 0, 0), V(1, 0, 0), -90)
     return s
@@ -69,28 +68,102 @@ def half(s):
     return s.common(Part.makeBox(400, 200, 400, V(-200, 0, -200)))
 
 
-panel = Part.makeBox(220, 220, PANEL_T, V(-110, -110, -PANEL_T)).cut(cyl(HOLE_D / 2, -PANEL_T - 1, 1))
-socket = [(cyl(51, -PANEL_T - 3, -PANEL_T), "#2b2b2b"),                       # flange, on the front
-          (cyl(BODY_D / 2, -PANEL_T, -PANEL_T + 12), "#333333"),            # body, inside the hole
-          (Part.makeBox(30, 26, 24, V(-30, -6, -PANEL_T + 12)), "#222222"),    # switch
-          (Part.makeBox(30, 22, 22, V(4, -14, -PANEL_T + 12)), "#3c3c3c"),     # socket block
-          (cyl(7, -PANEL_T + 12, BEHIND, -2, 26), "#222222"),               # tall cylinders
-          (cyl(7, -PANEL_T + 12, BEHIND - 10, 6, -26), "#222222")]
-for x, y, z in ((-24, 2, 12), (-10, 2, 12), (10, -4, 10), (26, -4, 10)):
-    socket.append((Part.makeBox(1, 6, 8, V(x, y, -PANEL_T + 12 + 22 + z - 10)), "#c9b26a"))  # fastons
-cable = [(cyl(4.5, H - 14, H + 40), "#1d1d1d"),
-         (cyl(9.5, H, H + 18), "#5a5a5a"),                                      # gland body
-         (cyl(11, H_IN - 5, H_IN), "#5a5a5a")]                                  # gland nut, inside
-WOOD, CV = "#d9b98c", "#3a7bd5"
-scene = [(panel, WOOD)] + socket + cable
+def moved(items, dz):
+    out = []
+    for s, c in items:
+        s = s.copy()
+        s.translate(V(0, 0, dz))
+        out.append((s, c))
+    return out
 
-fig, axs = plt.subplots(1, 3, figsize=(18, 7))
-render([(up(s), c) for s, c in scene + [(cover, CV)]], 30, 25, axs[0], "on the back of the panel")
-render([(up(half(s)), c) for s, c in [(panel, WOOD), (cover, CV)] + cable] +
-       [(up(s), c) for s, c in socket], 0, 0, axs[1], "section: %.0f mm of air above the components" % AIR)
-render([(up(printed()), CV)], 30, 25, axs[2], "printing: top on the bed, no supports")
+
+panel = Part.makeBox(240, 240, PANEL_T, V(-120, -120, 0)).cut(cyl(HOLE_D / 2, -1, PANEL_T + 1))
+F = Z_FL                                                                        # back of the flange
+socket = [(cyl(FLANGE_D / 2, F - 3, F), "#2b2b2b"),
+          (cyl(BODY_D / 2, F, F + 12), "#333333"),
+          (Part.makeBox(30, 26, 24, V(-30, -6, F + 12)), "#222222"),             # switch
+          (Part.makeBox(30, 22, 22, V(4, -14, F + 12)), "#3c3c3c"),              # socket block
+          (Part.makeCylinder(7, REACH - 12, V(-2, 26, F + 12)), "#222222"),      # tallest part
+          (Part.makeCylinder(7, REACH - 22, V(6, -26, F + 12)), "#222222")]
+for x in (-24, -10, 10, 26):
+    socket.append((Part.makeBox(1, 6, 8, V(x, 0, F + 34)), "#c9b26a"))         # fastons
+for k in range(4):                                                              # flange screws
+    a = math.radians(45 + 90 * k)
+    x, y = SCREW_C / 2 * math.cos(a), SCREW_C / 2 * math.sin(a)
+    socket.append((Part.makeCylinder(3.2, 1.5, V(x, y, F - 4.5)), "#888888"))
+# cable: from the terminals (socket pulled out by dz) to the slot just behind the panel, then
+# sideways along the back of the panel towards the plug
+def cable_at(dz):
+    a, b = V(12, 0, F + 42 + dz), V(RI - 2, 0, EXIT_Z)
+    out = [(Part.makeCylinder(CABLE_D / 2, (b - a).Length, a, b - a), "#1d1d1d"),
+           (Part.makeCylinder(CABLE_D / 2, 75, b, V(1, 0, 0)), "#1d1d1d"),
+           (Part.makeSphere(CABLE_D / 2, b), "#1d1d1d"),
+           (Part.makeSphere(CABLE_D / 2, a), "#1d1d1d")]
+    return out + [(Part.makeBox(22, 16, 30, V(RI + 75, -8, EXIT_Z - 15)), "#e8e8e8")]   # the plug
+
+
+cable = cable_at(0)
+
+# zip tie round the cable just inside the wall, out through the two slots
+tie = [(Part.makeBox(TIE[1] * 0.7, 2 * TIE_Y + 3, 4.5, V(RI - 3, -TIE_Y - 1.5, EXIT_Z - 2.25)), "#f4f4f0")]
+tie.append((Part.makeBox(6, 3, 6, V(RO + 0.2, TIE_Y - 0.5, EXIT_Z - 3)), "#f4f4f0"))      # tie head
+
+WOOD, CV, FL = "#d9b98c", "#3a7bd5", "#f0a030"
+
+
+def away(s, d):
+    s = s.copy()
+    s.translate(V(d, 0, 0))
+    return s
+
+OUT = -110                                      # socket pulled out in front of the panel
+sock = socket + cable
+
+FRONT, BACK = -25, 22
+STRIP = strip_installed().fuse(fin_installed())
+
+
+def strip_partly(back):
+    """The strip pulled back up its path by `back` mm: its fin end is that far from the cable."""
+    st = band(CH_OFF + (CH_T - STRIP_T) / 2, CH_OFF + (CH_T + STRIP_T) / 2, Z_STRIP + back,
+              -STRIP_W / 2, STRIP_W / 2, SLIT + TAB + back) if back < CZI - Z_STRIP else \
+        band(CH_OFF + (CH_T - STRIP_T) / 2, CH_OFF + (CH_T + STRIP_T) / 2, CZI - 0.5,
+             -STRIP_W / 2, STRIP_W / 2, SLIT + TAB + back)
+    return st.fuse(fin_at(0.5 + back))
+
+
+IN_DOME = (CZI - Z_STRIP) + (RI_R - CH_OFF - CH_T / 2) * A_END - FREE + 1   # fin just in, at the back end
+steps = [
+    ("1. pass the plug and the cable through the hole\ninto the cabinet; the socket stays outside",
+     [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT), FRONT),
+    ("2. slide the cover into the hole from the front, with\nthe cable in the slot; turn the slot where you like",
+     [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + moved([(cover, CV)], -45), FRONT),
+    ("3. before the socket, from the front, put the strip in the\ncover: tail out of the slit, fin in the slot before the guides",
+     [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + [(cover, CV), (strip_partly(IN_DOME), FL)], BACK),
+    ("4. pull the fin towards the panel: the strip runs in\nthe guides, round the curve, down to the cable",
+     [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + [(cover, CV), (STRIP, FL)], BACK),
+    ("5. push the socket into the cover and screw\nthe flange: it clamps the lip of the cover",
+     [(panel, WOOD)] + sock + [(cover, CV), (STRIP, FL)], FRONT),
+    ("6. zip tie through the two small slots, round the cable;\nthe fin still slides the strip from outside",
+     [(panel, WOOD)] + sock + [(cover, CV), (STRIP, FL)] + tie, BACK),
+]
+fig, axs = plt.subplots(3, 2, figsize=(14, 21))
+for i, (ax, (title, items, el)) in enumerate(zip(axs.flat, steps)):
+    render([(up(s), c) for s, c in items], {2: 70, 3: 70, 5: 70}.get(i, 35), el, ax, title)
+plt.tight_layout()
+plt.savefig(os.path.join(HERE, "installation.png"), dpi=80)
+plt.close()
+
+fig, axs = plt.subplots(1, 3, figsize=(18, 7.5))
+render([(up(half(s)), c) for s, c in [(panel, WOOD), (cover, CV)]] + [(up(s), c) for s, c in sock + tie],
+       0, 0, axs[0], "section: lip between flange and wood")
+zone = Part.makeBox(45, 50, 70, V(15, -25, 12))
+render([(up(sh.common(zone)), c) for sh, c in [(cover, CV), (STRIP, FL)] + cable + tie if sh.common(zone).Volume > 0],
+       75, 15, axs[1], "close-up: strip in the guides, fin above the cable;\nthe guides stop %.0f mm before the slit at the top" % FREE)
+render([(up(printed()), CV)], 35, 25, axs[2], "printing: lip on the bed, supports inside under the top")
 clash = sum(cover.common(s).Volume for s, _ in socket + [(panel, 0)])
 print("overlap with panel and socket: %.3f mm3" % clash)
+print("strip overlap with the dummy socket and cable: %.3f mm3" % sum(STRIP.common(s).Volume for s, _ in socket))
 plt.tight_layout()
 plt.savefig(os.path.join(HERE, "overview.png"), dpi=90)
 plt.close()

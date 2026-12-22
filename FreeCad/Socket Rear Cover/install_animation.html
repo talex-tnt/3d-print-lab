@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montaggio copertura presa</title>
+<meta name="claude:search" content="Animazione 3D interattiva che mostra come montare una copertura stampata in 3D sul retro di una presa da pannello: il cavo passa nel foro, la copertura a tubo con fessura si infila sul cavo, la presa entra nella copertura, una striscia flessibile in due guide interne chiude la fessura e si regola da fuori con un'aletta, una fascetta blocca il cavo. Si ruota la vista col mouse e si scorre passo per passo. Istruzioni di montaggio animate, stile scheda tecnica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e8ebf5);--zone:light-dark(#eef2ff,#141a30);--acc:light-dark(#1240e0,#7d9bff);--mut:light-dark(#555,#9aa3bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:#1240e0;color:#fff;padding:16px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(28px,4.5vw,44px)/1.05 "Space Grotesk",sans-serif;margin:0 0 4px}
+header p{margin:0;opacity:.9;max-width:70ch}
+main{padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;background:var(--zone);min-height:min(68vh,640px)}
+#stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+#cap{position:absolute;left:12px;right:12px;bottom:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:10px 12px;font-size:15px}
+#cap b{font-family:"Space Grotesk",sans-serif;color:var(--acc)}
+#hint{position:absolute;top:10px;right:12px;font-size:13px;color:var(--mut)}
+aside{display:grid;gap:12px;align-content:start}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li button{width:100%;text-align:left;background:var(--zone);color:var(--ink);border:0;border-left:4px solid transparent;padding:10px 12px;font:15px/1.4 Inter,sans-serif;cursor:pointer;min-height:44px}
+li button b{font-family:"Space Grotesk",sans-serif;display:block;font-size:16px}
+li button.on{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--zone))}
+li button:focus-visible,.ctl button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl button{background:var(--acc);color:#fff;border:0;padding:0 16px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer}
+.ctl button.sec{background:var(--zone);color:var(--ink)}
+input[type=range]{flex:1 1 160px;accent-color:var(--acc);height:44px}
+.note{font-size:14px;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Montaggio della copertura</h1>
+<p>Il cavo entra nel cabinato dal foro, la copertura si infila sul cavo dalla fessura, una striscia flessibile infilata da dentro chiude la fessura, poi la presa entra nella copertura. Non si dissalda niente.</p>
+</div></header>
+<main>
+<section id="stage" aria-label="Animazione 3D del montaggio">
+<canvas id="c"></canvas>
+<div id="hint">trascina per ruotare · rotella per lo zoom</div>
+<div id="cap"><b id="capn">1</b> <span id="capt">Caricamento…</span></div>
+</section>
+<aside>
+<div class="ctl">
+<button id="play">Pausa</button>
+<button id="restart" class="sec">Da capo</button>
+<input id="t" type="range" min="0" max="1000" value="0" aria-label="Posizione nell'animazione">
+</div>
+<ol id="steps"></ol>
+<p class="note">Pannello trasparente per vedere dietro. Misure dal modello: foro Ø80, pannello 18 mm, tubo Ø79,4, fessura 9,6 mm. La disposizione dei componenti della presa è indicativa.</p>
+</aside>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+{
+// ---- dimensions (mm), from socket_cover.py. Model Z = towards the back of the panel; three.js z = -Z
+const PANEL_T = 18, HOLE_R = 40, RI = 38.3, RO = 39.7, LIP_R = 42.5, Z_FL = -1.2;
+const R_DOME = 20, RI_DOME = R_DOME - (RO - RI), Z_IN = Z_FL + 60 + 10 + 10, Z_BACK = Z_IN + 2;
+const SLOT = 9.6, CABLE_R = 4.5, EXIT_Z = PANEL_T + 2.5 + SLOT / 2, F = Z_FL, R_CUT = RI - 6;
+
+const STEPS = [
+  {t: [0, 5], n: "Cavo nel foro", d: "Fai passare la presa femmina e il cavo dal foro dentro il cabinato. L'interruttore resta fuori."},
+  {t: [5, 11], n: "Copertura sul cavo", d: "Infila la copertura sul cavo di lato, dalla fessura, poi spingila nel foro finché il bordino tocca il legno. Gira la fessura dove vuoi."},
+  {t: [11, 19], n: "Striscia da dentro", d: "Prima della presa, da davanti infila la striscia arancione dentro la copertura: la coda gira sul fondo ed esce dalla feritoia, finché l'aletta entra nella fessura, nei 3 mm senza guide. Poi da fuori tira l'aletta verso il pannello: la striscia scorre nelle guide fino al cavo."},
+  {t: [19, 24], n: "Presa nella copertura", d: "Spingi l'interruttore dentro la copertura e avvita la flangia: il bordino della copertura resta schiacciato tra flangia e legno."},
+  {t: [24, 28], n: "Fascetta", d: "Passa una fascetta nelle due asole accanto al cavo e stringila: fa da fermacavo. Con l'aletta, da fuori, puoi sempre far scorrere la striscia su e giù."},
+];
+const END = 30;
+
+const canvas = document.getElementById("c"), stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 3000);
+camera.position.set(430, 230, 170);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, -10, 35);
+controls.enableDamping = true;
+// camera per step: from the front for the first three, from behind for the zip tie. Dragging stops it.
+const VIEWS = [[430, 230, 170, 0, -10, 35], [430, 230, 170, 0, -10, 35], [260, 300, -210, 15, 0, -35],
+  [430, 230, 170, 0, -10, 35], [330, 170, -250, 0, -10, -35]];
+let userCam = false;
+controls.addEventListener("start", () => { userCam = true; });
+const _p = new THREE.Vector3(), _t = new THREE.Vector3();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(200, 300, 250);
+scene.add(sun);
+const back = new THREE.DirectionalLight(0xffffff, 0.6);
+back.position.set(-200, -100, -300);
+scene.add(back);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: .6, metalness: .05, ...o});
+const at = (mesh, x, y, Z) => (mesh.position.set(x, y, -Z), mesh);
+const cylZ = (r, Z0, Z1, m, x = 0, y = 0) => {           // cylinder along the axis, from Z0 to Z1
+  const g = new THREE.CylinderGeometry(r, r, Z1 - Z0, 64);
+  g.rotateX(Math.PI / 2);
+  return at(new THREE.Mesh(g, m), x, y, (Z0 + Z1) / 2);
+};
+const boxZ = (x0, x1, y0, y1, Z0, Z1, m) =>
+  at(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, Z1 - Z0), m), (x0 + x1) / 2, (y0 + y1) / 2, (Z0 + Z1) / 2);
+
+// ---- panel: transparent wood with the Ø80 hole
+const sh = new THREE.Shape();
+sh.moveTo(-130, -110); sh.lineTo(130, -110); sh.lineTo(130, 110); sh.lineTo(-130, 110); sh.lineTo(-130, -110);
+const hole = new THREE.Path(); hole.absarc(0, 0, HOLE_R, 0, Math.PI * 2, true); sh.holes.push(hole);
+const pg = new THREE.ExtrudeGeometry(sh, {depth: PANEL_T, bevelEnabled: false, curveSegments: 64});
+const panel = new THREE.Mesh(pg, mat(0xd9b98c, {transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide}));
+panel.position.z = -PANEL_T;
+scene.add(panel);
+const edge = new THREE.LineSegments(new THREE.EdgesGeometry(pg, 30), new THREE.LineBasicMaterial({color: 0x8a6a3c}));
+edge.position.z = -PANEL_T;
+scene.add(edge);
+
+// ---- cover: lathe of the section, with the slot as a gap; the flat middle of the back end is whole
+function arc(cx, cz, r, a0, a1, n = 16) {
+  const p = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push(new THREE.Vector2(cx + r * Math.cos(a), cz + r * Math.sin(a))); }
+  return p;
+}
+const cxo = RO - R_DOME, czo = Z_BACK - R_DOME, cxi = RI - RI_DOME, czi = Z_IN - RI_DOME;
+const ao = Math.acos((R_CUT - cxo) / R_DOME), ai = Math.acos((R_CUT - cxi) / RI_DOME);
+const V2 = (r, z) => new THREE.Vector2(r, z);
+const outer = [V2(RI, Z_FL), V2(LIP_R, Z_FL), V2(LIP_R, 0), V2(RO, 0), V2(RO, czo), ...arc(cxo, czo, R_DOME, 0, ao),
+  ...arc(cxi, czi, RI_DOME, ai, 0), V2(RI, Z_FL)];
+// the flat middle of the back end: whole inside r = 22, with the slot (for the fin) from there out
+const R_SL = 22, aos = Math.acos((R_SL - cxo) / R_DOME), ais = Math.acos((R_SL - cxi) / RI_DOME);
+const cap = [...arc(cxo, czo, R_DOME, aos, Math.PI / 2), V2(0.01, Z_BACK), V2(0.01, Z_IN), ...arc(cxi, czi, RI_DOME, Math.PI / 2, ais)];
+cap.push(cap[0].clone());
+const capRing = [...arc(cxo, czo, R_DOME, ao, aos), ...arc(cxi, czi, RI_DOME, ais, ai)];
+capRing.push(capRing[0].clone());
+const gap = SLOT / RO;
+const lathe = (pts, s, l) => {
+  const g = new THREE.LatheGeometry(pts, 96, s, l);
+  g.rotateX(-Math.PI / 2);                                 // lathe Y -> -z, i.e. model Z
+  g.computeVertexNormals();
+  return g;
+};
+const cmat = mat(0x3a7bd5, {side: THREE.DoubleSide, roughness: .45});
+const cover = new THREE.Group();
+// lathe angle phi: x = r sin(phi); after the rotation y = r cos(phi). Slot towards +x: phi = 90°
+cover.add(new THREE.Mesh(lathe(outer, Math.PI / 2 + gap / 2, Math.PI * 2 - gap), cmat));
+cover.add(new THREE.Mesh(lathe(cap, 0, Math.PI * 2), cmat));
+const gap2 = SLOT / 27;
+cover.add(new THREE.Mesh(lathe(capRing, Math.PI / 2 + gap2 / 2, Math.PI * 2 - gap2), cmat));
+scene.add(cover);
+
+// ---- guides and flexible strip. Path in the x-z plane at offset d in from the inside of the wall:
+// up the straight part from Z_STRIP, round the back end to A_END, then straight on out of the slit.
+const RI_R = RI_DOME, CXI = RI - RI_R, CZI = Z_IN - RI_R, A_END = Math.acos((RI - 7 - CXI) / RI_R);
+const Z_STRIP = EXIT_Z + CABLE_R + .3, STRIP_L = 66, STRIP_W = 14, STRIP_T = .6, D_MID = 1.3, FIN_H = 7.4, FREE = 3;
+// before it is hooked (u < U0) the strip runs straight in from the front of the tube, along V
+const V = [-.21, -.98];
+function pathAt(d, u, U0 = -1e9) {
+  if (u < U0) {
+    const [x, z] = pathAt(d, U0), e = U0 - u;
+    return [x + V[0] * e, z + V[1] * e, -V[1], V[0]];
+  }
+  const L1 = CZI - Z_STRIP, r = RI_R - d, L2 = r * A_END;
+  // below the guides (u < 0) the strip comes in from inside the tube, slanting away from the wall
+  if (u < 0) return [RI - d + .55 * u, Z_STRIP + .83 * u, .83, -.55];
+  if (u < L1) return [RI - d, Z_STRIP + u, 1, 0];
+  if (u < L1 + L2) { const a = (u - L1) / r; return [CXI + r * Math.cos(a), CZI + r * Math.sin(a), Math.cos(a), Math.sin(a)]; }
+  const e = u - L1 - L2;
+  return [CXI + r * Math.cos(A_END) - Math.sin(A_END) * e, CZI + r * Math.sin(A_END) + Math.cos(A_END) * e, Math.cos(A_END), Math.sin(A_END)];
+}
+function ribbon(d0, d1, y0, y1, u0, u1, n = 80, U0) {          // a band between offsets d0, d1 along the path
+  const pos = [], idx = [];
+  for (let i = 0; i <= n; i++) {
+    const u = u0 + (u1 - u0) * i / n, [x, z, nx, nz] = pathAt((d0 + d1) / 2, u, U0), h = (d1 - d0) / 2;
+    for (const [dd, yy] of [[-h, y0], [-h, y1], [h, y1], [h, y0]]) pos.push(x - nx * dd, yy, -(z - nz * dd));
+  }
+  for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
+    const a = i * 4 + k, b = i * 4 + (k + 1) % 4, c = a + 4, e = b + 4;
+    idx.push(a, b, c, b, e, c);
+  }
+  for (const o of [0, n * 4]) idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const L_GUIDE = (CZI - Z_STRIP) + (RI_R - 1.3) * A_END - FREE;
+for (const sg of [-1, 1]) {
+  const [a, b] = [sg * SLOT / 2, sg * 8.8].sort((p, q) => p - q);
+  cover.add(new THREE.Mesh(ribbon(0, 2.6, a, b, .5, L_GUIDE, 60), cmat));
+}
+const fmat = mat(0xf0a030, {side: THREE.DoubleSide, roughness: .45});
+const strip = new THREE.Mesh(new THREE.BufferGeometry(), fmat);
+scene.add(strip);
+// thin fin at the cable end of the strip, sticking out 5 mm through the slot: slides the strip from outside
+const grip = new THREE.Mesh(new THREE.BoxGeometry(2, 6, FIN_H), fmat);
+grip.matrixAutoUpdate = false;
+scene.add(grip);
+function placeGrip(u, U0) {
+  const [x, z, nx, nz] = pathAt(D_MID, u, U0);
+  const tx = -nz, tz = nx;                                  // tangent along the path, in model x-Z
+  const c = new THREE.Vector3(x + nx * (STRIP_T / 2 + FIN_H / 2), 0, -(z + nz * (STRIP_T / 2 + FIN_H / 2)));
+  grip.matrix.makeBasis(new THREE.Vector3(tx, 0, -tz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, -nz)).setPosition(c);
+}
+
+// ---- socket: flange, body, switch, terminals
+const dark = mat(0x2a2a2a), darker = mat(0x1c1c1c), brass = mat(0xc9b26a, {metalness: .6, roughness: .35});
+const socket = new THREE.Group();
+socket.add(cylZ(51, F - 3, F, dark), cylZ(38, F, F + 12, mat(0x333333)),
+  boxZ(-30, 0, -6, 20, F + 12, F + 36, darker), boxZ(4, 34, -14, 8, F + 12, F + 34, mat(0x3c3c3c)),
+  cylZ(7, F + 12, F + 60, darker, -2, 24), cylZ(7, F + 12, F + 50, darker, 6, -26));
+for (const x of [-24, -10, 10, 26]) socket.add(boxZ(x, x + 1, 0, 6, F + 34, F + 42, brass));
+const face = cylZ(30, F - 3.4, F - 3, mat(0x111111));   // the front of the socket
+socket.add(face);
+scene.add(socket);
+const screws = [];
+for (let k = 0; k < 4; k++) {
+  const a = Math.PI / 4 + k * Math.PI / 2, s = new THREE.Group();
+  s.add(cylZ(3.2, -2, 0, mat(0x9a9a9a, {metalness: .7})), cylZ(1.6, 0, 20, mat(0x9a9a9a, {metalness: .7})));
+  s.userData.xy = [45 * Math.cos(a), 45 * Math.sin(a)];
+  screws.push(s); scene.add(s);
+}
+
+// ---- cable, plug, zip tie
+const cmatl = mat(0x1d1d1d, {roughness: .5});
+let cableMesh = null;
+const plug = new THREE.Group();
+plug.add(boxZ(-11, 11, -8, 8, -15, 15, mat(0xeeeeee, {roughness: .4})));
+scene.add(plug);
+const tie = new THREE.Mesh(new THREE.TorusGeometry(6.5, .8, 8, 32), mat(0xf4f4f0));
+tie.rotation.y = Math.PI / 2;
+at(tie, RI + .6, 0, EXIT_Z);
+scene.add(tie);
+
+const P = (x, y, Z) => new THREE.Vector3(x, y, -Z);
+const H = P(RI - 5, 0, PANEL_T / 2), B = P(RI - 2, 0, EXIT_Z), C = P(RI + 14, 0, EXIT_Z), D = P(RI + 90, 0, EXIT_Z + 6);
+const plugRoute = [P(RI - 10, 0, -90), H, B, C, D];
+function along(pts, u) {
+  const L = []; let tot = 0;
+  for (let i = 1; i < pts.length; i++) { const l = pts[i].distanceTo(pts[i - 1]); L.push(l); tot += l; }
+  let d = u * tot;
+  for (let i = 1; i < pts.length; i++) {
+    if (d <= L[i - 1]) return {p: pts[i - 1].clone().lerp(pts[i], d / L[i - 1]), i};
+    d -= L[i - 1];
+  }
+  return {p: pts[pts.length - 1].clone(), i: pts.length};
+}
+
+// ---- timeline
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const SOCK_OUT = -175, COVER_OUT = -88, COVER_SIDE = -170;
+
+function pose(t) {
+  // 1: plug through the hole
+  const pu = seg(t, .6, 4.4);
+  const {p: pp, i: pi} = along(plugRoute, pu);
+  plug.position.copy(pp);
+  // 2: cover from the side onto the cable, then back into the hole
+  const sx = seg(t, 5.3, 7.8), sz = seg(t, 8.2, 10.6);
+  cover.visible = t >= 5;
+  cover.position.set(COVER_SIDE * (1 - sx), 0, -COVER_OUT * (1 - sz));
+  // 3: socket into the cover, screws in
+  const sk = seg(t, 19.3, 22), sc = seg(t, 22.2, 23.6);
+  const ds = SOCK_OUT * (1 - sk);
+  socket.position.z = -ds;
+  screws.forEach(s => { s.position.set(s.userData.xy[0], s.userData.xy[1], -(F - 3 + ds) + 40 * (1 - sc)); s.visible = sk > .98; });
+  // 4: zip tie
+  const tz = seg(t, 24.3, 26);
+  tie.visible = tz > 0;
+  tie.scale.setScalar(.3 + .7 * tz);
+  // 3 (before the socket): strip in from the front, tail round the back end and out of the slit,
+  // until the fin drops into the slot before the guides; then pulled down to the cable by the fin
+  const IN = (CZI - Z_STRIP) + (RI_R - D_MID) * A_END - FREE + 1;     // fin just in, before the guides
+  const su = t < 15.3 ? IN - 124 * (1 - seg(t, 11.4, 15)) : IN * (1 - seg(t, 15.6, 18.2));
+  strip.visible = t >= 11;
+  grip.visible = strip.visible;
+  if (strip.visible) {
+    strip.geometry.dispose();
+    strip.geometry = ribbon(D_MID - STRIP_T / 2, D_MID + STRIP_T / 2, -STRIP_W / 2, STRIP_W / 2, su, su + STRIP_L, 120, IN);
+    placeGrip(su + 1.5, IN);
+  }
+  const see = Math.min(seg(t, 11.1, 11.7), 1 - seg(t, 18.4, 19.1));
+  cmat.transparent = see > 0; cmat.opacity = 1 - .7 * see; cmat.depthWrite = see === 0;
+  // cable: from the terminals, through the hole, out of the slot, to the plug
+  const A = P(12, 0, F + 42 + ds);
+  const pts = [A];
+  const route = plugRoute.slice(1, pi);
+  for (const q of route) if (!(q === H && A.z < H.z)) pts.push(q);
+  if (pu < 1) pts.push(pp); else if (pts[pts.length - 1] !== D) pts.push(D);
+  if (pts.length < 2) pts.push(pp);
+  const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+  if (cableMesh) { cableMesh.geometry.dispose(); scene.remove(cableMesh); }
+  cableMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, CABLE_R, 12, false), cmatl);
+  scene.add(cableMesh);
+}
+
+// ---- UI
+const stepsEl = document.getElementById("steps"), capn = document.getElementById("capn"), capt = document.getElementById("capt");
+const slider = document.getElementById("t"), playBtn = document.getElementById("play");
+stepsEl.innerHTML = STEPS.map((s, i) => `<li><button data-i="${i}"><b>${i + 1}. ${s.n}</b>${s.d}</button></li>`).join("");
+const btns = [...stepsEl.querySelectorAll("button")];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let t = 0, playing = !reduce, last = performance.now(), cur = -1;
+playBtn.textContent = playing ? "Pausa" : "Avvia";
+function stepAt(t) { let k = 0; STEPS.forEach((s, i) => { if (t >= s.t[0]) k = i; }); return k; }
+function show(k) {
+  if (k === cur) return;
+  cur = k;
+  btns.forEach((b, i) => b.classList.toggle("on", i === k));
+  capn.textContent = k + 1; capt.textContent = STEPS[k].d;
+}
+btns.forEach(b => b.addEventListener("click", () => {
+  const s = STEPS[+b.dataset.i]; t = s.t[0]; playing = true; playBtn.textContent = "Pausa"; stopAt = s.t[1];
+}));
+let stopAt = null;
+playBtn.addEventListener("click", () => { playing = !playing; stopAt = null; if (playing && t >= END) t = 0; playBtn.textContent = playing ? "Pausa" : "Avvia"; });
+document.getElementById("restart").addEventListener("click", () => { t = 0; stopAt = null; playing = true; userCam = false; playBtn.textContent = "Pausa"; });
+slider.addEventListener("input", () => { t = slider.value / 1000 * END; playing = false; stopAt = null; playBtn.textContent = "Avvia"; });
+addEventListener("keydown", e => {
+  if (e.target.closest("input")) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const k = Math.max(0, Math.min(STEPS.length - 1, stepAt(t) + (e.key === "ArrowRight" ? 1 : -1)));
+    btns[k].click();
+  }
+});
+
+function size() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(size); ro.observe(stage);
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (playing) {
+    t += dt;
+    if (stopAt !== null && t >= stopAt) { t = stopAt; playing = false; stopAt = null; playBtn.textContent = "Avvia"; }
+    if (t > END) t = 0;
+  }
+  pose(t);
+  show(stepAt(t));
+  if (document.activeElement !== slider) slider.value = Math.round(t / END * 1000);
+  if (!userCam) {
+    const v = VIEWS[stepAt(t)], k = reduce ? 1 : 1 - Math.pow(.03, dt);
+    camera.position.lerp(_p.set(v[0], v[1], v[2]), k);
+    controls.target.lerp(_t.set(v[3], v[4], v[5]), k);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+size();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
