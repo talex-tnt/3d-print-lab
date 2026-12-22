@@ -14,9 +14,9 @@ The tube fills the hole, so in the hole the cable can only run inside it. A slot
 - **Back end:** rounded like an upturned dome (R20 outside), not square. It adds 10 mm to the length.
 - **Tube wall:** 1.4 mm, the room between the socket body (Ø76) and the hole (Ø80), with 0.3 mm of play on each side.
 - **Lip:** Ø85 × 1.2 mm. It is 0.75 mm from the flange screws (Ø3.5 on a Ø90 circle). The flange stands 1.2 mm off the wood.
-- **Slot:** 9.6 mm wide. In the hole and under the flange it is hidden. Behind the panel, from the cable to the back end, the **strip** closes it from inside. The slot also goes on across the back end, up to 22 mm from the centre (`SLOT_X0`), so the fin can pass.
-- **Strip** (`socket_cover_strip.stl`, orange): a flexible strip, 0.6 × 14 × 66 mm, like the shims of the JAMMA housing. It runs in two **guides** inside the tube, one on each side of the slot, which follow the wall and the rounded back end. The channel is 1.0 × 15 mm, so the strip slides easily. It is wider than the slot, so it can't come out sideways. It goes in from inside, before the socket: tail first round the back end and out of a thin slit there, until the fin drops into the slot. Then the fin pulls it along the guides towards the panel. The tab at the other end stays in the slit.
-- **Fin:** at the cable end of the strip, a thin fin (2 × 6 mm) sticks out 5 mm through the slot, so it is easy to grip. From outside it slides the strip along the slot, to close the gap round the cable. The guides stop 3 mm before the slit in the back end (`FREE`): in that stretch the fin drops into the slot when the strip goes in.
+- **Slot:** 9.6 mm wide. In the hole and under the flange it is hidden. Behind the panel, from the cable to the back end, the **strip** closes it from inside. It runs round the curve of the back end and stops 31 mm from the centre: the middle of the back end is closed, with no slit.
+- **Strip** (`socket_cover_strip.stl`, orange): a flexible strip, 0.6 × 14 × 51 mm, like the shims of the JAMMA housing. It runs in two **guides** inside the tube, one on each side of the slot, which follow the wall and the rounded back end. The channel is 1.0 × 15 mm, so the strip slides easily. It is wider than the slot, so it can't come out sideways. Its cable end has a round notch (R4.8, `NOTCH_R`) that fits over the cable: its corners come down beside it, 2.6 mm above the cable axis (`END_Z`), clear of the zip tie. When it rests on the cable, its other end is 3 mm past the end of the slot (`TAIL`), so the whole slot is closed.
+- **Fin:** on the strip just above the notch, a thin fin (2 × 6 mm) sticks out 5 mm through the slot, so it is easy to grip. From outside it slides the strip along the slot, to close the gap round the cable. The guides stop 3 mm before the end of the slot (`FREE`): in that stretch the fin drops into the slot when the strip goes in.
 - **Strain relief:** a zip tie (up to 4.8 mm wide) goes through the two small slots beside the cable slot, 7.3 mm behind the panel, and round the cable inside. A pull on the cable doesn't reach the solder joints.
 
 ## Installation
@@ -25,8 +25,8 @@ The tube fills the hole, so in the hole the cable can only run inside it. A slot
 
 1. Solder the cable to the socket and fit the plug. Put heat-shrink tubing over every solder joint. Pass the plug and the cable through the hole into the cabinet. The socket stays outside.
 2. Slide the cover into the hole from the front, with the cable in the slot. Turn the slot where you like. The lip rests on the wood, and the cable sits in the slot just behind the panel.
-3. From the front, through the open cover, push the strip in, tail first, fin towards the wall. Its tail follows the back end round and comes out of the slit, until the fin drops into the slot in the 3 mm where there are no guides.
-4. From outside, pull the fin towards the panel: the strip slides into the guides. Stop with the fin against the cable.
+3. From the front, through the open cover, put the strip in against the inside of the back end, fin towards the wall, until the fin drops into the slot in the 3 mm past the end of the guides.
+4. From outside, pull the fin towards the panel: the strip slides into the guides, its tail following. Stop with the notch on the cable.
 5. Push the socket into the cover and screw the flange to the panel: it clamps the lip.
 6. Put the zip tie through the two small slots, round the cable, and tighten it. The fin can still slide the strip from outside.
 

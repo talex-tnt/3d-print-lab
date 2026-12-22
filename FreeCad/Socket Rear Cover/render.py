@@ -94,8 +94,10 @@ for k in range(4):                                                              
 # cable: from the terminals (socket pulled out by dz) to the slot just behind the panel, then
 # sideways along the back of the panel towards the plug
 def cable_at(dz):
-    a, b = V(12, 0, F + 42 + dz), V(RI - 2, 0, EXIT_Z)
-    out = [(Part.makeCylinder(CABLE_D / 2, (b - a).Length, a, b - a), "#1d1d1d"),
+    a, m, b = V(12, 0, F + 42 + dz), V(RI - 12, 0, EXIT_Z), V(RI - 2, 0, EXIT_Z)   # straight into the slot
+    out = [(Part.makeCylinder(CABLE_D / 2, (m - a).Length, a, m - a), "#1d1d1d"),
+           (Part.makeSphere(CABLE_D / 2, m), "#1d1d1d"),
+           (Part.makeCylinder(CABLE_D / 2, (b - m).Length, m, b - m), "#1d1d1d"),
            (Part.makeCylinder(CABLE_D / 2, 75, b, V(1, 0, 0)), "#1d1d1d"),
            (Part.makeSphere(CABLE_D / 2, b), "#1d1d1d"),
            (Part.makeSphere(CABLE_D / 2, a), "#1d1d1d")]
@@ -123,23 +125,14 @@ FRONT, BACK = -25, 22
 STRIP = strip_installed().fuse(fin_installed())
 
 
-def strip_partly(back):
-    """The strip pulled back up its path by `back` mm: its fin end is that far from the cable."""
-    st = band(CH_OFF + (CH_T - STRIP_T) / 2, CH_OFF + (CH_T + STRIP_T) / 2, Z_STRIP + back,
-              -STRIP_W / 2, STRIP_W / 2, SLIT + TAB + back) if back < CZI - Z_STRIP else \
-        band(CH_OFF + (CH_T - STRIP_T) / 2, CH_OFF + (CH_T + STRIP_T) / 2, CZI - 0.5,
-             -STRIP_W / 2, STRIP_W / 2, SLIT + TAB + back)
-    return st.fuse(fin_at(0.5 + back))
-
-
-IN_DOME = (CZI - Z_STRIP) + (RI_R - CH_OFF - CH_T / 2) * A_END - FREE + 1   # fin just in, at the back end
+HOOKED = strip_at(HOOK - FIN_U).fuse(fin_at(HOOK))     # fin just dropped into the slot, strip inside the back end
 steps = [
     ("1. pass the plug and the cable through the hole\ninto the cabinet; the socket stays outside",
      [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT), FRONT),
     ("2. slide the cover into the hole from the front, with\nthe cable in the slot; turn the slot where you like",
      [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + moved([(cover, CV)], -45), FRONT),
-    ("3. before the socket, from the front, put the strip in the\ncover: tail out of the slit, fin in the slot before the guides",
-     [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + [(cover, CV), (strip_partly(IN_DOME), FL)], BACK),
+    ("3. before the socket, from the front, put the strip in the\ncover, against the back end; the fin drops into the slot past the guides",
+     [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + [(cover, CV), (HOOKED, FL)], BACK),
     ("4. pull the fin towards the panel: the strip runs in\nthe guides, round the curve, down to the cable",
      [(panel, WOOD)] + moved(socket, OUT) + cable_at(OUT) + [(cover, CV), (STRIP, FL)], BACK),
     ("5. push the socket into the cover and screw\nthe flange: it clamps the lip of the cover",
@@ -159,11 +152,11 @@ render([(up(half(s)), c) for s, c in [(panel, WOOD), (cover, CV)]] + [(up(s), c)
        0, 0, axs[0], "section: lip between flange and wood")
 zone = Part.makeBox(45, 50, 70, V(15, -25, 12))
 render([(up(sh.common(zone)), c) for sh, c in [(cover, CV), (STRIP, FL)] + cable + tie if sh.common(zone).Volume > 0],
-       75, 15, axs[1], "close-up: strip in the guides, fin above the cable;\nthe guides stop %.0f mm before the slit at the top" % FREE)
+       75, 15, axs[1], "close-up: strip in the guides, its notch round the cable;\nthe slot goes on %.0f mm past the guides, for the fin" % FREE)
 render([(up(printed()), CV)], 35, 25, axs[2], "printing: lip on the bed, supports inside under the top")
 clash = sum(cover.common(s).Volume for s, _ in socket + [(panel, 0)])
 print("overlap with panel and socket: %.3f mm3" % clash)
-print("strip overlap with the dummy socket and cable: %.3f mm3" % sum(STRIP.common(s).Volume for s, _ in socket))
+print("strip overlap with the dummy socket, cable and zip tie: %.3f mm3" % sum(STRIP.common(s).Volume for s, _ in socket + cable + tie))
 plt.tight_layout()
 plt.savefig(os.path.join(HERE, "overview.png"), dpi=90)
 plt.close()

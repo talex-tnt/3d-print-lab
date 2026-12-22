@@ -65,12 +65,12 @@ import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 // ---- dimensions (mm), from socket_cover.py. Model Z = towards the back of the panel; three.js z = -Z
 const PANEL_T = 18, HOLE_R = 40, RI = 38.3, RO = 39.7, LIP_R = 42.5, Z_FL = -1.2;
 const R_DOME = 20, RI_DOME = R_DOME - (RO - RI), Z_IN = Z_FL + 60 + 10 + 10, Z_BACK = Z_IN + 2;
-const SLOT = 9.6, CABLE_R = 4.5, EXIT_Z = PANEL_T + 2.5 + SLOT / 2, F = Z_FL, R_CUT = RI - 6;
+const SLOT = 9.6, CABLE_R = 4.5, EXIT_Z = PANEL_T + 2.5 + SLOT / 2, F = Z_FL, R_CUT = RI - 7;
 
 const STEPS = [
   {t: [0, 5], n: "Cavo nel foro", d: "Fai passare la presa femmina e il cavo dal foro dentro il cabinato. L'interruttore resta fuori."},
   {t: [5, 11], n: "Copertura sul cavo", d: "Infila la copertura sul cavo di lato, dalla fessura, poi spingila nel foro finché il bordino tocca il legno. Gira la fessura dove vuoi."},
-  {t: [11, 19], n: "Striscia da dentro", d: "Prima della presa, da davanti infila la striscia arancione dentro la copertura: la coda gira sul fondo ed esce dalla feritoia, finché l'aletta entra nella fessura, nei 3 mm senza guide. Poi da fuori tira l'aletta verso il pannello: la striscia scorre nelle guide fino al cavo."},
+  {t: [11, 19], n: "Striscia da dentro", d: "Prima della presa, da davanti infila la striscia arancione dentro la copertura e appoggiala all'interno del fondo: l'aletta entra nella fessura, nei 3 mm dopo la fine delle guide. Poi da fuori tira l'aletta verso il pannello: la striscia scorre nelle guide e si ferma con l'arco sul cavo."},
   {t: [19, 24], n: "Presa nella copertura", d: "Spingi l'interruttore dentro la copertura e avvita la flangia: il bordino della copertura resta schiacciato tra flangia e legno."},
   {t: [24, 28], n: "Fascetta", d: "Passa una fascetta nelle due asole accanto al cavo e stringila: fa da fermacavo. Con l'aletta, da fuori, puoi sempre far scorrere la striscia su e giù."},
 ];
@@ -132,12 +132,9 @@ const ao = Math.acos((R_CUT - cxo) / R_DOME), ai = Math.acos((R_CUT - cxi) / RI_
 const V2 = (r, z) => new THREE.Vector2(r, z);
 const outer = [V2(RI, Z_FL), V2(LIP_R, Z_FL), V2(LIP_R, 0), V2(RO, 0), V2(RO, czo), ...arc(cxo, czo, R_DOME, 0, ao),
   ...arc(cxi, czi, RI_DOME, ai, 0), V2(RI, Z_FL)];
-// the flat middle of the back end: whole inside r = 22, with the slot (for the fin) from there out
-const R_SL = 22, aos = Math.acos((R_SL - cxo) / R_DOME), ais = Math.acos((R_SL - cxi) / RI_DOME);
-const cap = [...arc(cxo, czo, R_DOME, aos, Math.PI / 2), V2(0.01, Z_BACK), V2(0.01, Z_IN), ...arc(cxi, czi, RI_DOME, Math.PI / 2, ais)];
+// the middle of the back end, whole, from where the slot ends
+const cap = [...arc(cxo, czo, R_DOME, ao, Math.PI / 2), V2(0.01, Z_BACK), V2(0.01, Z_IN), ...arc(cxi, czi, RI_DOME, Math.PI / 2, ai)];
 cap.push(cap[0].clone());
-const capRing = [...arc(cxo, czo, R_DOME, ao, aos), ...arc(cxi, czi, RI_DOME, ais, ai)];
-capRing.push(capRing[0].clone());
 const gap = SLOT / RO;
 const lathe = (pts, s, l) => {
   const g = new THREE.LatheGeometry(pts, 96, s, l);
@@ -150,33 +147,22 @@ const cover = new THREE.Group();
 // lathe angle phi: x = r sin(phi); after the rotation y = r cos(phi). Slot towards +x: phi = 90°
 cover.add(new THREE.Mesh(lathe(outer, Math.PI / 2 + gap / 2, Math.PI * 2 - gap), cmat));
 cover.add(new THREE.Mesh(lathe(cap, 0, Math.PI * 2), cmat));
-const gap2 = SLOT / 27;
-cover.add(new THREE.Mesh(lathe(capRing, Math.PI / 2 + gap2 / 2, Math.PI * 2 - gap2), cmat));
 scene.add(cover);
 
 // ---- guides and flexible strip. Path in the x-z plane at offset d in from the inside of the wall:
-// up the straight part from Z_STRIP, round the back end to A_END, then straight on out of the slit.
+// up the straight part from Z_STRIP, round the back end, then flat across the inside of it.
 const RI_R = RI_DOME, CXI = RI - RI_R, CZI = Z_IN - RI_R, A_END = Math.acos((RI - 7 - CXI) / RI_R);
-const Z_STRIP = EXIT_Z + CABLE_R + .3, STRIP_L = 66, STRIP_W = 14, STRIP_T = .6, D_MID = 1.3, FIN_H = 7.4, FREE = 3;
-// before it is hooked (u < U0) the strip runs straight in from the front of the tube, along V
-const V = [-.21, -.98];
-function pathAt(d, u, U0 = -1e9) {
-  if (u < U0) {
-    const [x, z] = pathAt(d, U0), e = U0 - u;
-    return [x + V[0] * e, z + V[1] * e, -V[1], V[0]];
-  }
-  const L1 = CZI - Z_STRIP, r = RI_R - d, L2 = r * A_END;
-  // below the guides (u < 0) the strip comes in from inside the tube, slanting away from the wall
-  if (u < 0) return [RI - d + .55 * u, Z_STRIP + .83 * u, .83, -.55];
+const Z_STRIP = EXIT_Z + 2.6, FIN_U = CABLE_R + .3 - 2.6 + .5, STRIP_L = 51, STRIP_W = 14, STRIP_T = .6, D_MID = 1.3, FIN_H = 7.4, FREE = 3;
+function pathAt(d, u) {
+  const L1 = CZI - Z_STRIP, r = RI_R - d, L2 = (RI_R - D_MID) * Math.PI / 2;
   if (u < L1) return [RI - d, Z_STRIP + u, 1, 0];
-  if (u < L1 + L2) { const a = (u - L1) / r; return [CXI + r * Math.cos(a), CZI + r * Math.sin(a), Math.cos(a), Math.sin(a)]; }
-  const e = u - L1 - L2;
-  return [CXI + r * Math.cos(A_END) - Math.sin(A_END) * e, CZI + r * Math.sin(A_END) + Math.cos(A_END) * e, Math.cos(A_END), Math.sin(A_END)];
+  if (u < L1 + L2) { const a = (u - L1) / (RI_R - D_MID); return [CXI + r * Math.cos(a), CZI + r * Math.sin(a), Math.cos(a), Math.sin(a)]; }
+  return [CXI - (u - L1 - L2), CZI + r, 0, 1];
 }
-function ribbon(d0, d1, y0, y1, u0, u1, n = 80, U0) {          // a band between offsets d0, d1 along the path
+function ribbon(d0, d1, y0, y1, u0, u1, n = 80) {          // a band between offsets d0, d1 along the path
   const pos = [], idx = [];
   for (let i = 0; i <= n; i++) {
-    const u = u0 + (u1 - u0) * i / n, [x, z, nx, nz] = pathAt((d0 + d1) / 2, u, U0), h = (d1 - d0) / 2;
+    const u = u0 + (u1 - u0) * i / n, [x, z, nx, nz] = pathAt((d0 + d1) / 2, u), h = (d1 - d0) / 2;
     for (const [dd, yy] of [[-h, y0], [-h, y1], [h, y1], [h, y0]]) pos.push(x - nx * dd, yy, -(z - nz * dd));
   }
   for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
@@ -189,10 +175,10 @@ function ribbon(d0, d1, y0, y1, u0, u1, n = 80, U0) {          // a band between
   g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
-const L_GUIDE = (CZI - Z_STRIP) + (RI_R - 1.3) * A_END - FREE;
+const G0 = CABLE_R + .8 - 2.6, L_GUIDE = (CZI - Z_STRIP) + (RI_R - 1.3) * A_END - FREE;
 for (const sg of [-1, 1]) {
   const [a, b] = [sg * SLOT / 2, sg * 8.8].sort((p, q) => p - q);
-  cover.add(new THREE.Mesh(ribbon(0, 2.6, a, b, .5, L_GUIDE, 60), cmat));
+  cover.add(new THREE.Mesh(ribbon(0, 2.6, a, b, G0, L_GUIDE, 60), cmat));
 }
 const fmat = mat(0xf0a030, {side: THREE.DoubleSide, roughness: .45});
 const strip = new THREE.Mesh(new THREE.BufferGeometry(), fmat);
@@ -201,8 +187,8 @@ scene.add(strip);
 const grip = new THREE.Mesh(new THREE.BoxGeometry(2, 6, FIN_H), fmat);
 grip.matrixAutoUpdate = false;
 scene.add(grip);
-function placeGrip(u, U0) {
-  const [x, z, nx, nz] = pathAt(D_MID, u, U0);
+function placeGrip(u) {
+  const [x, z, nx, nz] = pathAt(D_MID, u);
   const tx = -nz, tz = nx;                                  // tangent along the path, in model x-Z
   const c = new THREE.Vector3(x + nx * (STRIP_T / 2 + FIN_H / 2), 0, -(z + nz * (STRIP_T / 2 + FIN_H / 2)));
   grip.matrix.makeBasis(new THREE.Vector3(tx, 0, -tz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, -nz)).setPosition(c);
@@ -274,16 +260,19 @@ function pose(t) {
   const tz = seg(t, 24.3, 26);
   tie.visible = tz > 0;
   tie.scale.setScalar(.3 + .7 * tz);
-  // 3 (before the socket): strip in from the front, tail round the back end and out of the slit,
-  // until the fin drops into the slot before the guides; then pulled down to the cable by the fin
-  const IN = (CZI - Z_STRIP) + (RI_R - D_MID) * A_END - FREE + 1;     // fin just in, before the guides
-  const su = t < 15.3 ? IN - 124 * (1 - seg(t, 11.4, 15)) : IN * (1 - seg(t, 15.6, 18.2));
+  // 3 (before the socket): strip in from the front, against the inside of the back end, fin into the
+  // slot just past the guides; then pulled down to the cable by the fin, the tail following into the guides
+  const HOOK = L_GUIDE + .5;                                  // fin front face when it drops in
+  const su = HOOK - FIN_U - (HOOK - FIN_U) * seg(t, 15.4, 18.2);
   strip.visible = t >= 11;
   grip.visible = strip.visible;
   if (strip.visible) {
     strip.geometry.dispose();
-    strip.geometry = ribbon(D_MID - STRIP_T / 2, D_MID + STRIP_T / 2, -STRIP_W / 2, STRIP_W / 2, su, su + STRIP_L, 120, IN);
-    placeGrip(su + 1.5, IN);
+    strip.geometry = ribbon(D_MID - STRIP_T / 2, D_MID + STRIP_T / 2, -STRIP_W / 2, STRIP_W / 2, su, su + STRIP_L);
+    placeGrip(su + FIN_U);
+    // coming in: first along the axis from the front, then out to the wall so the fin drops in
+    const off = [-14 * (1 - seg(t, 13.6, 14.6)), 0, 120 * (1 - seg(t, 11.4, 13.4))];
+    strip.position.set(...off); grip.matrix.elements[12] += off[0]; grip.matrix.elements[14] += off[2];
   }
   const see = Math.min(seg(t, 11.1, 11.7), 1 - seg(t, 18.4, 19.1));
   cmat.transparent = see > 0; cmat.opacity = 1 - .7 * see; cmat.depthWrite = see === 0;
