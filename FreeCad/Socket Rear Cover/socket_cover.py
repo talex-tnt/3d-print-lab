@@ -36,6 +36,7 @@ HOLE_D   = 80.0                 # hole in the panel (measured)
 BODY_D   = 76.0                 # socket body (measured)
 REACH    = 60.0                 # highest component, from the back of the flange (measured)
 FLANGE_D = 102.0                # flange (measured)
+FLANGE_T = 3.2                  # flange thickness at its edge, square edge (measured)
 SCREW_C  = 90.0                 # circle of the flange screws (from the measured 60 mm between holes)
 SCREW_H  = 3.5                  # flange screw holes (measured)
 AIR      = 10.0                 # room behind the highest component
@@ -61,6 +62,10 @@ END_Z    = 2.6                  #   its corners stop this far above the cable ax
 TAIL     = 3.0                  # strip: length past the end of the slot, with the fin down on the cable
 FIN      = (2.0, 6.0, 5.0)      #   fin at the cable end: thickness along the strip, width, how far it
                                 #   stands out of the tube (to grip it)
+RING_CLR = 0.3                  # spacer ring round the lip, under the flange: play to the lip
+RING_HOLE = SCREW_H + 2.5       #   its screw holes, generous, open towards the inside (U notches)
+RIM_CLR  = 0.3                  #   raised rim round the edge of the flange: play to the flange
+RIM_W    = 1.6                  #   its wall (it comes up flush with the front of the flange)
 FREE     = 3.0                  # stretch of slot past the end of the guides, where the fin drops in
 
 # ---------------- derived ----------------
@@ -218,8 +223,31 @@ def fin_installed():
     return fin_at(FIN_U)
 
 
+def build_ring():
+    """Spacer ring as thick as the lip, from the lip out to the edge of the flange, so the flange
+    rests flat all round, with a rim round the edge of the flange, flush with its front, that holds
+    it centred. The screw holes almost touch the lip, so they are open towards the inside."""
+    ro = FLANGE_D / 2 + RIM_CLR + RIM_W
+    r = cyl(ro, 0, LIP_T + FLANGE_T).cut(cyl(FLANGE_D / 2 + RIM_CLR, LIP_T, LIP_T + FLANGE_T + 1))
+    r = r.cut(cyl(LIP_D / 2 + RING_CLR, -1, LIP_T + FLANGE_T + 1))
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        u = V(math.cos(a), math.sin(a), 0)
+        h = Part.makeCylinder(RING_HOLE / 2, LIP_T + 2, u * (SCREW_C / 2) + V(0, 0, -1))
+        n = box(0, SCREW_C / 2, -RING_HOLE / 2, RING_HOLE / 2, -1, LIP_T + 1)
+        n.rotate(V(0, 0, 0), V(0, 0, 1), 45 + 90 * k)
+        r = r.cut(h.fuse(n))
+    return r.removeSplitter()
+
+
+def ring_installed():
+    """Printed with the base on the bed; fitted base on the wood, rim towards the front, round the flange."""
+    return ring.mirror(V(0, 0, 0), V(0, 0, 1))
+
+
 cover = build()
 strip = build_strip()
+ring = build_ring()
 
 
 def printed():
@@ -252,7 +280,12 @@ def main():
     print("strip: %.0f x %.0f x %.1f mm; installed, overlap with the cover: %.3f mm3"
           % (strip_length(), STRIP_W, STRIP_T, si.common(cover).Volume))
     print("guides reach %.1f mm in from the wall" % (CH_OFF + CH_T + LIP_IN))
-    for n, sh in (("socket_cover", printed()), ("socket_cover_strip", strip)):
+    rb = ring.BoundBox
+    print("ring: valid %s, solids %d, %.1f x %.1f x %.2f; band outside the screw holes %.2f mm (+ rim); "
+          "overlap with the cover %.3f mm3" % (ring.isValid(), len(ring.Solids), rb.XLength, rb.YLength,
+                                               rb.ZLength, FLANGE_D / 2 - SCREW_C / 2 - RING_HOLE / 2,
+                                               ring_installed().common(cover).Volume))
+    for n, sh in (("socket_cover", printed()), ("socket_cover_strip", strip), ("socket_cover_ring", ring)):
         m = MeshPart.meshFromShape(Shape=sh, LinearDeflection=0.02, AngularDeflection=0.15, Relative=False)
         m.write(os.path.join(HERE, n + ".stl"))
         b = m.BoundBox
@@ -260,6 +293,7 @@ def main():
     doc = App.newDocument("SocketCover")
     doc.addObject("Part::Feature", "Cover").Shape = cover
     doc.addObject("Part::Feature", "Strip").Shape = strip_installed().fuse(fin_installed())
+    doc.addObject("Part::Feature", "Ring").Shape = ring_installed()
     doc.recompute()
     doc.saveAs(os.path.join(HERE, "socket_cover.FCStd"))
 
